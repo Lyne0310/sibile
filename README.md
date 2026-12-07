@@ -5,7 +5,8 @@ Application d'aide au quotidien pour une personne âgée, pensée pour l'iPad en
 - **Accueil** : « Bonjour Mamie Yo », la date du jour, les rappels du jour à cocher, 4 grands boutons et l'accès au courrier.
 - **Mes rappels** : rappels du jour et de la semaine (médicaments, sport, rendez-vous, démarches), ajout et suppression.
 - **Appeler** : un contact = une grande carte. FaceTime (vidéo, audio, message) ou WhatsApp.
-- **Ma journée** : sport doux du jour (tapis de marche et exercices sur chaise) et idées de repas adaptés au diabète (bouton « Changer »).
+- **Mon sport** : séance du jour en 5 exercices doux, chacun avec une animation qui montre le mouvement, les étapes, les consignes lues à voix haute, un compteur de mouvements ou un minuteur.
+- **Mes repas** : un menu différent chaque jour (matin, midi, soir), adapté au diabète, aperçu des 6 jours suivants et ajout des ingrédients à la liste de courses.
 - **Mes progrès** : marches de la semaine, ressenti après la marche, programme tapis en 4 étapes.
 - **Mes courses** : liste classée par rayon, produits habituels, ajout des ingrédients des repas du jour.
 - **Comprendre un courrier** : photo d'un courrier envoyée à un proche, conseils anti-arnaque lus à voix haute.

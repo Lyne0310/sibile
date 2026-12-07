@@ -70,7 +70,7 @@ p{margin:0}
 .bande::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:40px;top:-120px;background:rgba(255,255,255,.1)}
 .bande .ico{position:relative;width:76px;height:76px;flex-shrink:0;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center}
 /* Boutons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 22px;border-radius:20px;border:none;font-weight:700;font-size:22px;text-decoration:none;color:#fff;background:var(--bleu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:10px 22px;text-align:center;line-height:1.2;border-radius:20px;border:none;font-weight:700;font-size:22px;text-decoration:none;color:#fff;background:var(--bleu)}
 .btn.contour{background:#fff;border:3px solid currentColor}
 .btn.petit{min-height:52px;font-size:19px;padding:0 16px;border-radius:16px}
 .btn[disabled]{opacity:.45}
@@ -115,6 +115,29 @@ label{font-weight:700;font-size:19px;display:flex;flex-direction:column;gap:6px}
 .choix3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .choix3 button{min-height:76px;border-radius:20px;border:3px solid var(--c);background:#fff;color:var(--c);font-size:23px;font-weight:700}
 .choix3 button.on{background:var(--c);color:#fff}
+.anim .pa{animation:pa var(--d,3s) ease-in-out infinite}
+.anim .pb{animation:pb var(--d,3s) ease-in-out infinite}
+@keyframes pa{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+@keyframes pb{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.exos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.exos{grid-template-columns:1fr}}
+.exo{display:flex;align-items:center;gap:18px;background:#fff;border-radius:var(--r);padding:14px 20px 14px 14px;box-shadow:var(--shadow);text-decoration:none;border:3px solid transparent}
+.exo .vignette{width:150px;height:150px;flex-shrink:0;border-radius:22px;background:#FFF6EC;display:flex;align-items:center;justify-content:center}
+.exo .etat{width:52px;height:52px;flex-shrink:0;border-radius:50%;border:3px solid #E7C9B8;display:flex;align-items:center;justify-content:center}
+.exo.fait{border-color:#C2410C;background:#FFF4EE}
+.exo.fait .etat{background:#C2410C;border-color:#C2410C}
+.scene{width:100%;border-radius:26px;background:#FFF6EC;display:flex;justify-content:center;padding:10px 0}
+.compteur{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:6px}
+.chiffres{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.gros-compteur{width:100%;min-height:150px;border-radius:28px;border:none;background:#C2410C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.gros-compteur:active{transform:scale(.98)}
+.etapes-exo{margin:0;padding:0;list-style:none;counter-reset:e;display:flex;flex-direction:column;gap:12px}
+.etapes-exo li{counter-increment:e;display:flex;gap:14px;align-items:flex-start;font-size:23px;line-height:1.3}
+.etapes-exo li::before{content:counter(e);flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#FFE2D1;color:#8A2E08;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tuiles{grid-template-rows:repeat(3,minmax(0,1fr))}
+.tuile{min-height:168px;padding:20px 22px}
+.tuile .ico{width:62px;height:62px;border-radius:18px}
+.tuile b{font-size:32px}
 .reglages-lien{display:block;text-align:center;margin-top:28px;font-size:18px;color:var(--muted)}
 </style>
 </head>
@@ -150,6 +173,7 @@ const I = {
   bouclier:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3.5v6c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V6z"/></svg>`,
   courbe:(c="#fff",s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-6 4 4 8-9"/><path d="M15 9h6v6"/></svg>`,
   changer:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg>`,
+  assiette:(c,s=42)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2 4v6M2 7h0M22 4v16"/></svg>`,
   mail:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>`
 };
 
@@ -166,34 +190,126 @@ const ETAPES = [
   {sem:"Semaines 5 et 6", min:20, pente:"sans pente"},
   {sem:"Semaines 7 et 8", min:20, pente:"pente 1 à 3 %"}
 ];
+/* ---------- Illustrations animées des exercices (dessins originaux en SVG) ---------- */
+const PT = pts => pts.map(p => p.join(",")).join(" ");
+const LG = (pts, c, w) => `<polyline points="${PT(pts)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const BOUT = h => `<rect x="${h[0]-5}" y="${h[1]-12}" width="10" height="22" rx="3" fill="#5B8DEF" stroke="#1A3F91" stroke-width="2"/>`;
+function personnage(f){
+  const AR = "#A39684", AV = "#1C1B19";
+  return LG([f.S, ...f.bB], AR, 8) + LG([f.H, ...f.jB], AR, 9) + (f.objB || "")
+    + LG([f.S, f.H], AV, 12) + LG([f.H, ...f.jA], AV, 9)
+    + `<circle cx="${f.t[0]-11}" cy="${f.t[1]-7}" r="7" fill="#BDB6AD"/>`
+    + `<circle cx="${f.t[0]}" cy="${f.t[1]}" r="13" fill="#F4C7A1" stroke="${AV}" stroke-width="4"/>`
+    + LG([f.S, ...f.bA], AV, 8) + (f.objA || "");
+}
+const CHAISE_G = `${LG([[52,72],[52,132]],"#A0673A",7)}${LG([[48,132],[98,132]],"#A0673A",7)}${LG([[56,132],[56,186]],"#A0673A",6)}${LG([[94,132],[94,186]],"#A0673A",6)}`;
+const ASSISE = {t:[88,46], S:[86,68], H:[84,124], jA:[[124,126],[124,180],[136,183]], jB:[[120,128],[120,180],[132,183]]};
+const ILLU = {
+  tapis:{d:"1.4s", decor:`<rect x="34" y="174" width="136" height="12" rx="6" fill="#B9AEA1"/>${LG([[160,182],[148,92]],"#8A7F72",6)}${LG([[148,92],[124,96]],"#8A7F72",6)}`,
+    a:{t:[102,36], S:[102,58], H:[100,110], bA:[[116,84],[126,96]], bB:[[112,86],[124,98]], jA:[[114,142],[122,168],[132,171]], jB:[[92,144],[82,166],[90,171]]},
+    b:{t:[102,36], S:[102,58], H:[100,110], bA:[[116,84],[126,96]], bB:[[112,86],[124,98]], jA:[[96,144],[84,166],[94,171]], jB:[[112,142],[122,168],[132,171]]}},
+  chaise:{d:"3.4s", decor:CHAISE_G,
+    a:{t:[86,46], S:[84,68], H:[82,124], bA:[[104,90],[88,80]], bB:[[100,94],[92,76]], jA:[[122,126],[122,180],[134,183]], jB:[[118,128],[118,180],[130,183]]},
+    b:{t:[112,30], S:[112,52], H:[110,106], bA:[[128,74],[112,66]], bB:[[124,78],[116,62]], jA:[[114,144],[114,180],[126,183]], jB:[[108,144],[106,180],[118,183]]}},
+  pointes:{d:"3s", decor:`${LG([[146,92],[146,140]],"#A0673A",7)}${LG([[146,140],[184,140]],"#A0673A",7)}${LG([[148,140],[148,186]],"#A0673A",6)}${LG([[180,140],[180,186]],"#A0673A",6)}`,
+    a:{t:[96,36], S:[96,58], H:[96,110], bA:[[116,82],[144,94]], bB:[[112,84],[142,96]], jA:[[98,146],[98,178],[110,183]], jB:[[94,146],[92,178],[104,183]]},
+    b:{t:[96,26], S:[96,48], H:[96,100], bA:[[118,74],[144,92]], bB:[[114,76],[142,94]], jA:[[98,136],[100,170],[110,183]], jB:[[94,136],[94,170],[104,183]]}},
+  bras:{d:"3s", decor:CHAISE_G,
+    a:{...ASSISE, bA:[[94,96],[104,116]], bB:[[90,98],[100,118]], objA:BOUT([104,116]), objB:BOUT([100,118])},
+    b:{...ASSISE, bA:[[110,68],[134,68]], bB:[[108,72],[132,72]], objA:BOUT([134,68]), objB:BOUT([132,72])}},
+  etire:{d:"4s", decor:CHAISE_G,
+    a:{...ASSISE, bA:[[96,98],[114,120]], bB:[[92,100],[110,122]]},
+    b:{...ASSISE, bA:[[94,36],[98,10]], bB:[[86,38],[88,12]]}}
+};
+function illustration(id, taille, label){
+  const x = ILLU[id]; if(!x) return "";
+  return `<svg class="anim" style="--d:${x.d}" viewBox="0 0 200 200" width="${taille}" height="${taille}" role="img" aria-label="${esc(label)}">
+    <line x1="14" y1="188" x2="186" y2="188" stroke="#E3D6C6" stroke-width="4" stroke-linecap="round"/>${x.decor}
+    <g class="pa">${personnage(x.a)}</g><g class="pb">${personnage(x.b)}</g></svg>`;
+}
+
+/* ---------- Exercices ---------- */
 function exercices(){
   const e = ETAPES[S.etape] || ETAPES[0];
   return [
-    {id:"tapis",   nom:"Marche sur le tapis",            d:`${e.min} min, 2 à 3 km/h, ${e.pente}, mains sur les poignées`},
-    {id:"chaise",  nom:"Se lever de la chaise",          d:"2 fois 8 levers, bras croisés"},
-    {id:"pointes", nom:"Sur la pointe des pieds",        d:"2 fois 10, en se tenant au dossier"},
-    {id:"bras",    nom:"Bras avec 2 bouteilles d’eau",   d:"2 fois 10 levers, assise"},
-    {id:"etire",   nom:"Étirements assis",               d:"5 minutes, en douceur"}
+    {id:"tapis", nom:"Marche sur le tapis", d:`${e.min} min, 2 à 3 km/h, ${e.pente}, mains sur les poignées`,
+      mode:"temps", minutes:e.min,
+      etapes:["Accrochez la clé de sécurité à vos vêtements.","Tenez les poignées, puis démarrez à vitesse lente, 2 kilomètres heure.","Marchez bien droite, en regardant devant vous.","Pour finir, ralentissez, arrêtez le tapis, puis descendez."],
+      attention:"Vous devez pouvoir parler en marchant. Essoufflée ? Ralentissez."},
+    {id:"chaise", nom:"Se lever de la chaise", d:"2 fois 8 levers, bras croisés", mode:"repetitions", series:2, reps:8,
+      etapes:["Asseyez-vous au bord d’une chaise solide, sans roulettes, calée contre un mur.","Croisez les bras sur la poitrine, les pieds bien à plat.","Levez-vous doucement, en poussant sur les jambes.","Rasseyez-vous lentement, puis respirez."],
+      attention:"Trop difficile ? Aidez-vous des mains sur les accoudoirs."},
+    {id:"pointes", nom:"Sur la pointe des pieds", d:"2 fois 10, en se tenant au dossier", mode:"repetitions", series:2, reps:10,
+      etapes:["Debout derrière une chaise solide, tenez le dossier à deux mains.","Montez doucement sur la pointe des pieds.","Tenez deux secondes.","Redescendez lentement les talons."],
+      attention:"Gardez toujours les mains sur le dossier de la chaise."},
+    {id:"bras", nom:"Bras avec 2 bouteilles d’eau", d:"2 fois 10 levers, assise", mode:"repetitions", series:2, reps:10,
+      etapes:["Asseyez-vous bien droite, une petite bouteille d’eau dans chaque main.","Levez les bras devant vous, jusqu’à la hauteur des épaules.","Redescendez doucement.","Soufflez en levant, inspirez en descendant."],
+      attention:"Douleur à l’épaule ? Arrêtez, ou faites le mouvement sans bouteilles."},
+    {id:"etire", nom:"Étirements assis", d:"5 minutes, en douceur", mode:"temps", minutes:5,
+      etapes:["Asseyez-vous le dos droit, les pieds à plat.","Levez doucement les bras vers le plafond et étirez-vous.","Tenez dix secondes en respirant calmement, puis redescendez.","Recommencez cinq fois, puis tournez doucement la tête à droite et à gauche."],
+      attention:"Un étirement ne doit jamais faire mal."}
   ];
 }
-const RAYONS = {fruits:"Fruits et légumes", frais:"Frais", pain:"Boulangerie", epicerie:"Épicerie", maison:"Maison et hygiène", autre:"Autres"};
+const RAYONS = {fruits:"Fruits et légumes", frais:"Frais", pain:"Boulangerie", epicerie:"Épicerie", surgeles:"Surgelés", maison:"Maison et hygiène", autre:"Autres"};
+
+/* ---------- Repas : un menu différent chaque jour ----------
+   [plat, [ingrédient, rayon], ...]  f = fruits et légumes, r = frais, p = pain, e = épicerie, s = surgelés */
+const RY = {f:"fruits", r:"frais", p:"pain", e:"epicerie", s:"surgeles"};
+const M = (t, ...ing) => ({t, ing: ing.map(x => [x.slice(0,-2), RY[x.slice(-1)]])});
 const MENUS = {
   matin:{nom:"Matin", bg:"#FFF1C7", c:"#7A4A00", idees:[
-    {t:"Pain complet, fromage blanc nature et une pomme", ing:[["Pain complet","pain"],["Fromage blanc nature","frais"],["Pommes","fruits"]]},
-    {t:"Flocons d’avoine au lait et quelques noix", ing:[["Flocons d’avoine","epicerie"],["Lait","frais"],["Noix","epicerie"]]},
-    {t:"Œuf à la coque, tartine de pain complet et un kiwi", ing:[["Œufs","frais"],["Pain complet","pain"],["Kiwis","fruits"]]}
+    M("Pain complet, fromage blanc nature et une pomme", "Pain complet:p","Fromage blanc nature:r","Pommes:f"),
+    M("Flocons d’avoine au lait et quelques noix", "Flocons d’avoine:e","Lait:r","Noix:e"),
+    M("Œuf à la coque, tartine de pain complet et un kiwi", "Œufs:r","Pain complet:p","Kiwis:f"),
+    M("Yaourt nature, flocons d’avoine et fruits rouges", "Yaourts nature:r","Flocons d’avoine:e","Fruits rouges surgelés:s"),
+    M("Pain aux céréales, un peu de beurre, une tranche de jambon et une poire", "Pain aux céréales:p","Beurre:r","Jambon:r","Poires:f"),
+    M("Fromage blanc nature, quelques amandes et une orange", "Fromage blanc nature:r","Amandes:e","Oranges:f"),
+    M("Pain de seigle, fromage frais et une clémentine", "Pain de seigle:p","Fromage frais:r","Clémentines:f"),
+    M("Omelette d’un œuf, pain complet et une demi-banane", "Œufs:r","Pain complet:p","Bananes:f"),
+    M("Porridge d’avoine à la cannelle et une pomme râpée", "Flocons d’avoine:e","Lait:r","Cannelle:e","Pommes:f"),
+    M("Pain complet, une portion de fromage et quelques grains de raisin", "Pain complet:p","Fromage:r","Raisin:f")
   ]},
   midi:{nom:"Midi", bg:"#E3F3E9", c:"#17603C", idees:[
-    {t:"Poulet rôti, haricots verts et 2 petites pommes de terre", ing:[["Poulet","frais"],["Haricots verts","fruits"],["Pommes de terre","fruits"]]},
-    {t:"Filet de poisson, lentilles et carottes", ing:[["Filets de poisson","frais"],["Lentilles","epicerie"],["Carottes","fruits"]]},
-    {t:"Omelette aux champignons, salade verte et pain complet", ing:[["Œufs","frais"],["Champignons","fruits"],["Salade verte","fruits"],["Pain complet","pain"]]}
+    M("Poulet rôti, haricots verts et 2 petites pommes de terre", "Poulet:r","Haricots verts:f","Pommes de terre:f"),
+    M("Filet de poisson, lentilles et carottes", "Filets de poisson:r","Lentilles:e","Carottes:f"),
+    M("Omelette aux champignons, salade verte et pain complet", "Œufs:r","Champignons:f","Salade verte:f","Pain complet:p"),
+    M("Steak haché 5 %, brocolis et un peu de riz complet", "Steak haché 5 %:r","Brocolis:f","Riz complet:e"),
+    M("Saumon, épinards et quinoa", "Saumon:r","Épinards surgelés:s","Quinoa:e"),
+    M("Escalope de dinde, courgettes et pâtes complètes", "Escalopes de dinde:r","Courgettes:f","Pâtes complètes:e"),
+    M("Pot-au-feu léger : bœuf, poireaux, carottes et navets", "Bœuf pour pot-au-feu:r","Poireaux:f","Carottes:f","Navets:f"),
+    M("Cabillaud, purée de chou-fleur et haricots verts", "Cabillaud:r","Chou-fleur:f","Haricots verts:f"),
+    M("Pois chiches aux légumes du soleil et un œuf dur", "Pois chiches:e","Courgettes:f","Poivrons:f","Œufs:r"),
+    M("Rôti de porc maigre, petits pois et carottes", "Rôti de porc:r","Petits pois surgelés:s","Carottes:f"),
+    M("Sardines, salade de tomates et pain complet", "Sardines en boîte:e","Tomates:f","Pain complet:p"),
+    M("Sauté de veau aux champignons et riz complet", "Veau:r","Champignons:f","Riz complet:e"),
+    M("Truite, fenouil et pommes de terre vapeur", "Truite:r","Fenouil:f","Pommes de terre:f"),
+    M("Curry doux de poulet aux légumes et riz complet", "Poulet:r","Courgettes:f","Carottes:f","Curry doux:e","Riz complet:e")
   ]},
   soir:{nom:"Soir", bg:"#EEE7FA", c:"#55309B", idees:[
-    {t:"Soupe de légumes, tranche de jambon et un yaourt nature", ing:[["Légumes pour la soupe","fruits"],["Jambon","frais"],["Yaourts nature","frais"]]},
-    {t:"Salade de quinoa, tomates et thon", ing:[["Quinoa","epicerie"],["Tomates","fruits"],["Thon en boîte","epicerie"]]},
-    {t:"Ratatouille, un peu de riz complet et du fromage", ing:[["Courgettes","fruits"],["Aubergines","fruits"],["Poivrons","fruits"],["Riz complet","epicerie"],["Fromage","frais"]]}
+    M("Soupe de légumes, tranche de jambon et un yaourt nature", "Légumes pour la soupe:f","Jambon:r","Yaourts nature:r"),
+    M("Salade de quinoa, tomates et thon", "Quinoa:e","Tomates:f","Thon en boîte:e"),
+    M("Ratatouille, un peu de riz complet et du fromage", "Courgettes:f","Aubergines:f","Poivrons:f","Riz complet:e","Fromage:r"),
+    M("Velouté de potiron, œuf poché et pain complet", "Potiron:f","Œufs:r","Pain complet:p"),
+    M("Gratin de courgettes au fromage et salade verte", "Courgettes:f","Fromage râpé:r","Salade verte:f"),
+    M("Soupe de poireaux et sardines sur pain complet", "Poireaux:f","Sardines en boîte:e","Pain complet:p"),
+    M("Quiche sans pâte aux épinards et salade verte", "Œufs:r","Lait:r","Épinards surgelés:s","Salade verte:f"),
+    M("Taboulé de boulgour, concombre, tomates et poulet", "Boulgour:e","Concombre:f","Tomates:f","Poulet:r"),
+    M("Endives au jambon et fromage blanc nature", "Endives:f","Jambon:r","Fromage blanc nature:r"),
+    M("Soupe de lentilles corail et carottes, yaourt nature", "Lentilles corail:e","Carottes:f","Yaourts nature:r"),
+    M("Poêlée de légumes et filet de poisson blanc", "Poêlée de légumes:s","Filets de poisson:r"),
+    M("Salade de lentilles, œuf dur et tomates", "Lentilles:e","Œufs:r","Tomates:f"),
+    M("Minestrone (soupe de légumes et quelques pâtes) et fromage", "Légumes pour la soupe:f","Pâtes complètes:e","Fromage:r"),
+    M("Omelette aux herbes, haricots verts et compote sans sucre ajouté", "Œufs:r","Haricots verts:f","Compote sans sucre ajouté:e")
   ]}
 };
+// Chaque repas avance avec un pas différent : les combinaisons changent tous les jours
+const PAS = {matin:1, midi:3, soir:5};
+const numJour = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+function platDu(m, d){
+  const menu = MENUS[m], k = cle(d);
+  const decalage = (S.repas[k] && S.repas[k][m]) || 0;
+  return menu.idees[((numJour(d) * PAS[m] + decalage) % menu.idees.length + menu.idees.length) % menu.idees.length];
+}
 const HABITUELS = [["Lait","frais"],["Bananes","fruits"],["Beurre","frais"],["Pain complet","pain"],["Café","epicerie"],["Eau","epicerie"],["Savon","maison"],["Papier toilette","maison"]];
 const COULEURS_CONTACT = ["#C2410C","#2457C5","#6D3FC0","#0F766E","#1F7A4D","#B45309"];
 
@@ -267,6 +383,7 @@ const V = {};
 V.accueil = () => {
   const k = auj(), liste = rappelsDu(k);
   const nb = liste.filter(r => S.faits[k] && S.faits[k][r.id]).length;
+  const T = (href, bg, ico, titre, sous) => `<a class="tuile" href="${href}" style="background:${bg}"><span class="ico">${ico}</span><span><b>${titre}</b><span class="s">${sous}</span></span></a>`;
   return `
   <div class="top" style="justify-content:space-between">
     <div style="display:flex;flex-direction:column;gap:6px">
@@ -282,50 +399,104 @@ V.accueil = () => {
       ${liste.length ? liste.map(r => ligneRappel(r,k)).join("") : `<p class="muted">Aucun rappel aujourd’hui.</p>`}
       <p class="small muted" style="margin-top:6px">Touchez une ligne quand c’est fait.</p>
     </section>
-    <div>
-      <div class="tuiles">
-        <a class="tuile" href="#/rappels" style="background:#2457C5"><span class="ico">${I.cloche("#2457C5")}</span><span><b>Mes rappels</b><span class="s">Médicaments, rendez-vous</span></span></a>
-        <a class="tuile" href="#/appeler" style="background:#1F7A4D"><span class="ico">${I.tel("#1F7A4D")}</span><span><b>Appeler</b><span class="s">FaceTime ou WhatsApp</span></span></a>
-        <a class="tuile" href="#/journee" style="background:#C2410C"><span class="ico">${I.coeur("#C2410C")}</span><span><b>Ma journée</b><span class="s">Mon sport et mes repas</span></span></a>
-        <a class="tuile" href="#/courses" style="background:#6D3FC0"><span class="ico">${I.panier("#6D3FC0")}</span><span><b>Mes courses</b><span class="s">Ma liste</span></span></a>
-      </div>
-      <a class="bande" href="#/courrier"><span class="ico">${I.photo("#0F766E")}</span>
-        <span class="grow" style="position:relative"><b style="font-size:34px;display:block">Comprendre un courrier</b><span>Une lettre, un mail : on regarde ensemble</span></span>${I.fleche()}</a>
+    <div class="tuiles">
+      ${T("#/rappels","#2457C5",I.cloche("#2457C5"),"Mes rappels","Médicaments, rendez-vous")}
+      ${T("#/appeler","#1F7A4D",I.tel("#1F7A4D"),"Appeler","FaceTime ou WhatsApp")}
+      ${T("#/sport","#C2410C",I.coeur("#C2410C"),"Mon sport","Exercices en images")}
+      ${T("#/repas","#BE185D",I.assiette("#BE185D"),"Mes repas","Un menu chaque jour")}
+      ${T("#/courses","#6D3FC0",I.panier("#6D3FC0"),"Mes courses","Ma liste")}
+      ${T("#/courrier","#0F766E",I.photo("#0F766E"),"Mon courrier","Lettres et mails")}
     </div>
   </div>
   <a class="reglages-lien" href="#/reglages">Réglages (pour Marlyne)</a>`;
 };
 
-V.journee = () => {
+V.sport = () => {
   const k = auj(), fait = S.sport[k] || {}, ex = exercices();
   const nb = ex.filter(e => fait[e.id]).length;
-  const ch = S.repas[k] || {};
-  const repas = Object.entries(MENUS).map(([id,m]) => {
-    const i = (ch[id] || 0) % m.idees.length;
-    return `<div class="repas" style="background:${m.bg}">
-      <div class="grow"><span style="font-size:20px;font-weight:700;color:${m.c};display:block">${m.nom}</span><span style="font-size:22px">${m.idees[i].t}</span></div>
-      <button class="btn petit contour" style="color:${m.c}" data-act="repas" data-id="${id}" aria-label="Changer le repas du ${m.nom.toLowerCase()}">${I.changer}Changer</button>
-    </div>`;
-  }).join("");
-  return `${entete("Ma journée","#/",`<a class="btn" href="#/progres" style="border-radius:999px">${I.courbe()}Mes progrès</a>`)}
+  return `${entete("Mon sport","#/",`<a class="btn" href="#/progres" style="border-radius:999px">${I.courbe()}Mes progrès</a>`)}
+  <section class="card" style="margin-bottom:22px;flex-direction:row;align-items:center;gap:20px;flex-wrap:wrap">
+    <div class="grow"><h2>Ma séance du jour</h2><p class="muted">Environ 25 minutes, à votre rythme. Touchez un exercice pour voir le mouvement.</p></div>
+    <span class="badge" style="background:#FFE2D1;color:#8A2E08;font-size:22px;padding:10px 20px">${nb} sur ${ex.length} faits</span>
+  </section>
+  <div class="exos">
+    ${ex.map((e,i) => { const f = !!fait[e.id];
+      return `<a class="exo ${f ? "fait" : ""}" href="#/sport/${e.id}">
+        <span class="vignette">${illustration(e.id, 150, e.nom)}</span>
+        <span class="grow"><span class="muted small" style="font-weight:700">Exercice ${i+1}</span><b style="display:block;font-size:25px;line-height:1.2">${e.nom}</b><span class="muted" style="font-size:19px">${e.d}</span></span>
+        <span class="etat">${f ? I.coche("#fff",28) : I.fleche("#C2410C",30)}</span>
+      </a>`; }).join("")}
+  </div>
+  <div class="alerte" style="background:#FFF6D6;color:#4A3300;margin-top:22px;font-size:20px">${I.info("#6B4200")}<p>Malaise, tremblements ou sueurs ? Arrêtez-vous, asseyez-vous et prenez du sucre comme votre médecin l’a indiqué. Programme à valider avec votre médecin.</p></div>`;
+};
+
+/* Fiche d'un exercice : animation, étapes, consignes audio, compteur ou minuteur */
+let seance = null; // { id, serie, compte, restant, marche }
+let minuteur = null;
+function arreterMinuteur(){ if(minuteur){ clearInterval(minuteur); minuteur = null; } if(seance) seance.marche = false; }
+const mmss = s => `${Math.floor(s/60)}:${pad(s%60)}`;
+V.exo = id => {
+  const ex = exercices(), i = ex.findIndex(e => e.id === id), e = ex[i];
+  if(!e) return V.sport();
+  if(!seance || seance.id !== id){ arreterMinuteur(); seance = {id, serie:1, compte:0, restant:(e.minutes||0)*60, marche:false}; }
+  const f = !!(S.sport[auj()] && S.sport[auj()][id]);
+  const suivant = ex[i+1];
+  let action;
+  if(e.mode === "temps"){
+    action = `<div class="compteur"><span class="muted" style="font-weight:700">Minuteur</span>
+      <span class="chiffres" id="chrono">${mmss(seance.restant)}</span>
+      <div class="row" style="justify-content:center;flex-wrap:wrap">
+        <button class="btn" style="background:#C2410C;min-width:200px" data-act="chrono">${seance.marche ? "Pause" : (seance.restant < e.minutes*60 ? "Reprendre" : "Démarrer")}</button>
+        <button class="btn contour" style="color:#5C4A36" data-act="chrono-zero">Recommencer</button>
+      </div></div>`;
+  } else {
+    const finiSeries = seance.serie > e.series;
+    action = `<div class="compteur"><span class="muted" style="font-weight:700">${finiSeries ? "Toutes les séries sont faites" : `Série ${seance.serie} sur ${e.series}`}</span>
+      ${finiSeries ? `<span class="chiffres">Bravo !</span>` :
+      `<button class="gros-compteur" data-act="compter" aria-label="Compter un mouvement"><span class="chiffres">${seance.compte} / ${e.reps}</span><span style="font-size:20px">Touchez à chaque mouvement</span></button>`}
+      <button class="btn petit contour" style="color:#5C4A36;align-self:center" data-act="compteur-zero">Recommencer</button></div>`;
+  }
+  return `${entete(e.nom,"#/sport")}
   <div class="cols egal">
-    <section class="card">
-      <div class="row"><span class="ico" style="width:56px;height:56px;border-radius:18px;background:#C2410C;display:flex;align-items:center;justify-content:center">${I.coeur("#fff",32)}</span>
-        <div class="grow"><h2>Mon sport du jour</h2><span class="small muted">Environ 25 minutes, à votre rythme</span></div>
-        <span class="badge" style="background:#FFE2D1;color:#8A2E08">${nb} / ${ex.length}</span></div>
-      ${ex.map(e => { const f = !!fait[e.id];
-        return `<button class="coche ${f ? "fait" : ""}" style="--c:#C2410C;--cl:#FFEDE3;min-height:72px" aria-pressed="${f}" data-act="sport" data-id="${e.id}">
-          <span class="rond" style="width:44px;height:44px">${f ? I.coche("#fff",24) : ""}</span>
-          <span><span class="t" style="font-weight:700;display:block;font-size:22px">${e.nom}</span><span class="d">${e.d}</span></span></button>`; }).join("")}
-      <div class="alerte" style="background:#FFF6D6;color:#4A3300">${I.info("#6B4200")}<p>Malaise, tremblements ou sueurs ? Arrêtez-vous, asseyez-vous et prenez du sucre comme votre médecin l’a indiqué.</p></div>
+    <section class="card" style="align-items:center">
+      <div class="scene">${illustration(e.id, 340, "Animation du mouvement : " + e.nom)}</div>
+      <p class="muted" style="text-align:center">${e.d}</p>
+      ${action}
     </section>
     <section class="card">
-      <div class="row"><span style="width:56px;height:56px;border-radius:18px;background:#1F7A4D;display:flex;align-items:center;justify-content:center">${I.panier("#fff",30)}</span>
-        <div><h2>Mes repas</h2><span class="small muted">Équilibrés, adaptés au diabète</span></div></div>
-      ${repas}
-      <a class="btn contour" style="color:#6D3FC0" href="#/courses" data-act="ingredients">${I.plus()}Mettre les ingrédients dans mes courses</a>
+      <h2>Comment faire</h2>
+      <ol class="etapes-exo">${e.etapes.map(t => `<li>${t}</li>`).join("")}</ol>
+      <button class="btn" data-act="lire-exo" data-id="${e.id}">${I.hp()}Écouter les consignes</button>
+      <div class="alerte" style="background:#FFF6D6;color:#4A3300">${I.info("#6B4200")}<p>${e.attention}</p></div>
+      <button class="btn ${f ? "" : "contour"}" style="${f ? "background:#1F7A4D" : "color:#1F7A4D"}" data-act="sport" data-id="${e.id}">${f ? I.coche("#fff",26) + "Exercice fait" : "J’ai fini cet exercice"}</button>
+      ${suivant ? `<a class="btn" style="background:#C2410C" href="#/sport/${suivant.id}">Exercice suivant : ${suivant.nom}${I.fleche("#fff",28)}</a>` : `<a class="btn" style="background:#C2410C" href="#/progres">Voir mes progrès${I.fleche("#fff",28)}</a>`}
+    </section>
+  </div>`;
+};
+
+V.repas = () => {
+  const aujd = new Date();
+  const cartes = Object.entries(MENUS).map(([id,m]) => `<div class="repas" style="background:${m.bg}">
+      <div class="grow"><span style="font-size:20px;font-weight:700;color:${m.c};display:block">${m.nom}</span><span style="font-size:23px">${platDu(id, aujd).t}</span></div>
+      <button class="btn petit contour" style="color:${m.c}" data-act="repas" data-id="${id}" aria-label="Changer le repas du ${m.nom.toLowerCase()}">${I.changer}Changer</button>
+    </div>`).join("");
+  const prochains = [1,2,3,4,5,6].map(n => { const d = new Date(aujd); d.setDate(aujd.getDate()+n);
+    return `<div class="cellule"><b>${Maj(JOURS[d.getDay()])} ${d.getDate()}</b>
+      ${["midi","soir"].map(m => `<span class="puce" style="background:${MENUS[m].bg}"><span><b style="color:${MENUS[m].c}">${MENUS[m].nom} :</b> ${platDu(m, d).t}</span></span>`).join("")}</div>`; }).join("");
+  return `${entete("Mes repas")}
+  <div class="cols egal">
+    <section class="card">
+      <div class="row"><span style="width:56px;height:56px;border-radius:18px;background:#BE185D;display:flex;align-items:center;justify-content:center">${I.assiette("#fff",32)}</span>
+        <div><h2>Aujourd’hui</h2><span class="small muted">Un nouveau menu chaque jour, adapté au diabète</span></div></div>
+      ${cartes}
+      <button class="btn" style="background:#6D3FC0" data-act="ingredients">${I.plus("#fff")}Ingrédients du jour dans mes courses</button>
       <p class="small muted">Des légumes à volonté, un peu de féculents à chaque repas, de l’eau plutôt que des boissons sucrées.</p>
-      <p class="small muted" style="font-weight:700">Programme et menus à valider avec votre médecin.</p>
+      <p class="small muted" style="font-weight:700">Menus à valider avec votre médecin.</p>
+    </section>
+    <section class="card">
+      <h2>Les prochains jours</h2>
+      <div class="semaine" style="grid-template-columns:repeat(2,minmax(0,1fr))">${prochains}</div>
+      <button class="btn contour" style="color:#6D3FC0" data-act="ingredients-semaine">${I.plus()}Ingrédients de la semaine dans mes courses</button>
     </section>
   </div>`;
 };
@@ -354,7 +525,7 @@ V.progres = () => {
       <div class="grow"><span style="font-size:19px;font-weight:700;display:block" class="muted">${x.sem}</span><span style="font-size:22px">${x.min} min · 2 à 3 km/h · ${x.pente}</span></div>
       <span class="badge" style="${i === S.etape ? "background:#2457C5;color:#fff" : i < S.etape ? "background:#E3F3E9;color:#17603C" : "background:#F3E6D6;color:#5C4A36"}">${i === S.etape ? "En cours" : i < S.etape ? "Fait" : "À venir"}</span>
     </div>`).join("");
-  return `${entete("Mes progrès","#/journee")}
+  return `${entete("Mes progrès","#/sport")}
   <div class="cols egal">
     <div style="display:flex;flex-direction:column;gap:22px">
       <section class="card">
@@ -362,7 +533,7 @@ V.progres = () => {
         <div class="jours">${jours}</div>
         <div class="barre"><div style="width:${Math.min(100, nb/5*100)}%"></div></div>
         <p><b>${nb} marche${nb > 1 ? "s" : ""} sur 5</b> · ${nb*e.min} minutes au total</p>
-        <p class="small muted">La marche se coche dans « Ma journée ».</p>
+        <p class="small muted">La marche se coche dans « Mon sport ».</p>
       </section>
       <section class="card">
         <h2>Comment vous sentez-vous après la marche ?</h2>
@@ -413,7 +584,7 @@ V.courses = () => {
       <section class="card">
         <h2>Pour mes repas</h2>
         <button class="btn" style="background:#C2410C" data-act="ingredients">${I.plus("#fff")}Ajouter les ingrédients de mes repas</button>
-        <p class="small muted">Les ingrédients des menus du jour de « Ma journée » s’ajoutent dans les bons rayons.</p>
+        <p class="small muted">Les ingrédients des menus du jour de « Mes repas » s’ajoutent dans les bons rayons.</p>
       </section>
     </div>
   </div>`;
@@ -546,12 +717,15 @@ V.reglages = () => `${entete("Réglages")}
   </div>`;
 
 /* ---------- Routeur ---------- */
-const ROUTES = {"":"accueil", journee:"journee", progres:"progres", courses:"courses", appeler:"appeler", courrier:"courrier", rappels:"rappels", reglages:"reglages"};
+const ROUTES = {"":"accueil", sport:"sport", repas:"repas", journee:"sport", progres:"progres", courses:"courses", appeler:"appeler", courrier:"courrier", rappels:"rappels", reglages:"reglages"};
 function rendre(){
   const r = location.hash.replace(/^#\/?/,"");
-  const v = ROUTES[r] || "accueil";
-  document.getElementById("app").innerHTML = V[v]();
-  document.title = v === "accueil" ? "Sibile" : "Sibile – " + (document.querySelector("h1")?.textContent || "");
+  const [route, param] = r.split("/");
+  let html;
+  if(route === "sport" && param) html = V.exo(param);
+  else { if(seance){ arreterMinuteur(); seance = null; } html = V[ROUTES[route] || "accueil"](); }
+  document.getElementById("app").innerHTML = html;
+  document.title = !route ? "Sibile" : "Sibile – " + (document.querySelector("h1")?.textContent || "");
 }
 window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0,0); });
 
@@ -569,7 +743,7 @@ document.addEventListener("click", e => {
   switch(act){
     case "rappel": (S.faits[k] = S.faits[k] || {})[id] = !S.faits[k][id]; break;
     case "sport":  (S.sport[k] = S.sport[k] || {})[id] = !S.sport[k][id]; break;
-    case "repas":  { const r = S.repas[k] = S.repas[k] || {}; r[id] = ((r[id] || 0) + 1) % MENUS[id].idees.length; break; }
+    case "repas":  { const r = S.repas[k] = S.repas[k] || {}; r[id] = (r[id] || 0) + 1; break; }
     case "ressenti": S.ressenti[k] = S.ressenti[k] === id ? null : id; break;
     case "etape-suivante": S.etape = Math.min(2, S.etape + 1); toast("Bravo ! Nouvelle étape."); break;
     case "produit": { const p = S.courses.find(x => x.id === id); if(p) p.pris = !p.pris; break; }
@@ -579,12 +753,43 @@ document.addEventListener("click", e => {
       if(i >= 0) S.courses.splice(i,1); else ajouterProduit(id);
       break;
     }
-    case "ingredients": {
-      const ch = S.repas[k] || {}; let n = 0;
-      Object.entries(MENUS).forEach(([m,menu]) => menu.idees[(ch[m] || 0) % menu.idees.length].ing.forEach(([nom,ray]) => { if(ajouterProduit(nom, ray)) n++; }));
+    case "ingredients": case "ingredients-semaine": {
+      const jours = act === "ingredients" ? 1 : 7; let n = 0;
+      for(let j = 0; j < jours; j++){
+        const d = new Date(); d.setDate(d.getDate()+j);
+        Object.keys(MENUS).forEach(m => platDu(m, d).ing.forEach(([nom,ray]) => { if(ajouterProduit(nom, ray)) n++; }));
+      }
       toast(n ? `${n} produit${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la liste` : "Tout est déjà dans la liste");
       break;
     }
+    case "lire-exo": { const e = exercices().find(x => x.id === id); if(e) parler(e.nom + ". " + e.etapes.join(" ") + " " + e.attention); return; }
+    case "compter": {
+      const e = exercices().find(x => x.id === seance.id);
+      seance.compte++;
+      if(seance.compte >= e.reps){
+        seance.compte = 0; seance.serie++;
+        if(seance.serie > e.series){ (S.sport[k] = S.sport[k] || {})[e.id] = true; parler("Bravo, exercice terminé !"); }
+        else parler("Bravo, série terminée. Reposez-vous une minute.");
+      }
+      break;
+    }
+    case "compteur-zero": seance.serie = 1; seance.compte = 0; break;
+    case "chrono": {
+      if(seance.marche){ arreterMinuteur(); break; }
+      if(seance.restant <= 0){ const e = exercices().find(x => x.id === seance.id); seance.restant = e.minutes*60; }
+      seance.marche = true;
+      minuteur = setInterval(() => {
+        seance.restant--;
+        const el = document.getElementById("chrono"); if(el) el.textContent = mmss(Math.max(0, seance.restant));
+        if(seance.restant <= 0){
+          arreterMinuteur(); const kk = auj();
+          (S.sport[kk] = S.sport[kk] || {})[seance.id] = true; save();
+          parler("Bravo, c’est terminé !"); rendre();
+        }
+      }, 1000);
+      break;
+    }
+    case "chrono-zero": { arreterMinuteur(); const e = exercices().find(x => x.id === seance.id); seance.restant = e.minutes*60; break; }
     case "suppr-rappel": S.rappels = S.rappels.filter(r => r.id !== id); break;
     case "lire-conseils": parler("Votre banque, les impôts ou la Sécurité sociale ne demandent jamais vos codes ou votre carte bancaire par mail, SMS ou téléphone. Un message urgent ou menaçant : ne cliquez sur rien. Un doute ? Prenez-le en photo et envoyez-le à Marlyne."); return;
     case "partager": partagerPhoto(); return;
