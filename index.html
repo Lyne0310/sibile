@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sibile</title>
+<meta name="theme-color" content="#FFF3E4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sibile">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600&display=swap">
+<style>
+:root{
+  --bg:#FFF3E4; --card:#FFFFFF; --ink:#1C1B19; --muted:#5C4A36; --line:#EADFD0; --soft:#FBF6EF;
+  --bleu:#2457C5; --bleu-l:#EAF0FC; --vert:#1F7A4D; --vert-l:#E3F3E9; --orange:#C2410C; --orange-l:#FFEDE3;
+  --violet:#6D3FC0; --violet-l:#F1EBFB; --teal:#0F766E; --teal-l:#DDF1EE; --jaune-l:#FFF1C7; --rouge:#B42318; --rouge-l:#FDE7E4;
+  --soleil:#F26B3A; --peche:#FFD9B0;
+  --r:30px; --shadow:0 6px 20px rgba(150,80,20,.10);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.35 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.deco{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.deco.a{width:420px;height:420px;background:var(--peche);top:-230px;right:-130px}
+.deco.b{width:160px;height:160px;background:#FFE6A6;top:40px;right:34%}
+#app{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:calc(28px + var(--safe-t)) 36px calc(36px + var(--safe-b))}
+h1{margin:0;font-size:48px;line-height:1.1}
+h2{margin:0;font-size:29px;line-height:1.2}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:18px}
+.card{background:var(--card);border-radius:var(--r);padding:24px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:14px}
+.grow{flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.top h1{flex:1;font-size:44px}
+.retour{display:flex;align-items:center;gap:6px;min-height:58px;padding:0 22px 0 14px;border-radius:999px;background:#fff;text-decoration:none;font-weight:700;font-size:22px;box-shadow:0 4px 14px rgba(150,80,20,.12);border:none}
+.logo{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;padding:8px 24px 8px 8px;box-shadow:0 4px 14px rgba(150,80,20,.12)}
+.logo .soleil{width:52px;height:52px;border-radius:50%;background:var(--soleil);display:flex;align-items:center;justify-content:center}
+.marque{font-family:"Fredoka","Atkinson Hyperlegible",sans-serif;font-weight:600;color:var(--orange);font-size:34px;letter-spacing:.5px}
+.cols{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:26px;align-items:start}
+.cols.egal{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.cols,.cols.egal{grid-template-columns:1fr}#app{padding-left:22px;padding-right:22px}h1{font-size:40px}}
+.badge{font-size:19px;font-weight:700;padding:6px 16px;border-radius:999px;white-space:nowrap}
+/* Ligne à cocher */
+.coche{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;padding:12px 16px;border-radius:22px;border:3px solid var(--line);background:#fff;text-align:left}
+.coche .rond{width:50px;height:50px;flex-shrink:0;border-radius:50%;border:3px solid #9A8B78;background:#fff;display:flex;align-items:center;justify-content:center}
+.coche.fait .rond{border-color:var(--c);background:var(--c)}
+.coche.fait{border-color:var(--c);background:var(--cl)}
+.coche .h{font-size:19px;font-weight:700;color:var(--c)}
+.coche .t{font-size:23px;line-height:1.2}
+.coche .d{font-size:18px;color:var(--muted)}
+/* Tuiles accueil */
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.tuile{position:relative;overflow:hidden;min-height:230px;border-radius:var(--r);padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.tuile::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;right:-60px;top:-60px;background:rgba(255,255,255,.12)}
+.tuile .ico{position:relative;width:74px;height:74px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center}
+.tuile b{position:relative;font-size:36px;display:block}
+.tuile span.s{position:relative;font-size:21px}
+.bande{position:relative;overflow:hidden;margin-top:22px;min-height:120px;border-radius:var(--r);background:var(--teal);color:#fff;display:flex;align-items:center;gap:22px;padding:18px 26px 18px 22px;text-decoration:none;box-shadow:0 8px 20px rgba(15,118,110,.3)}
+.bande::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:40px;top:-120px;background:rgba(255,255,255,.1)}
+.bande .ico{position:relative;width:76px;height:76px;flex-shrink:0;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center}
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 22px;border-radius:20px;border:none;font-weight:700;font-size:22px;text-decoration:none;color:#fff;background:var(--bleu)}
+.btn.contour{background:#fff;border:3px solid currentColor}
+.btn.petit{min-height:52px;font-size:19px;padding:0 16px;border-radius:16px}
+.btn[disabled]{opacity:.45}
+.pastille{display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 16px 0 12px;border-radius:999px;border:2px solid var(--violet);background:#fff;color:#55309B;font-weight:700;font-size:20px}
+.pastille.on{background:var(--violet);color:#fff}
+.alerte{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 16px;font-size:18px;line-height:1.35}
+.alerte svg{flex-shrink:0;margin-top:1px}
+input[type=text],input[type=time],input[type=date],input[type=tel],input[type=email],select{min-height:60px;border-radius:16px;border:2px solid #CDBFAE;background:#fff;padding:0 16px;font-size:21px;width:100%}
+label{font-weight:700;font-size:19px;display:flex;flex-direction:column;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast{position:fixed;left:50%;bottom:calc(30px + var(--safe-b));transform:translateX(-50%);background:#1C1B19;color:#fff;padding:16px 26px;border-radius:18px;font-size:20px;z-index:10;max-width:90vw;text-align:center}
+.jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.jour{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;min-height:104px;border-radius:18px;border:3px dashed #D8CBB9;background:#fff}
+.jour.fait{border-style:solid;border-color:var(--orange);background:var(--orange-l)}
+.jour .pt{width:40px;height:40px;border-radius:50%;background:#F3E6D6;display:flex;align-items:center;justify-content:center}
+.jour.fait .pt{background:var(--orange)}
+.barre{height:18px;border-radius:999px;background:#F3E6D6;overflow:hidden}
+.barre div{height:100%;background:var(--orange);border-radius:999px}
+.semaine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.semaine{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cellule{border-radius:22px;background:var(--soft);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:130px}
+.puce{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:14px;font-size:17px;line-height:1.25}
+.puce i{width:12px;height:12px;flex-shrink:0;margin-top:5px;border-radius:50%}
+.puce button{margin-left:auto;border:none;background:none;font-size:20px;line-height:1;padding:0 4px;color:var(--muted);min-width:32px;min-height:32px}
+.contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.avatar{width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:700;color:#fff;border:6px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.bloc{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border-radius:22px}
+.bloc .o{width:48px;height:48px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:26px}
+.photo{width:100%;max-height:420px;object-fit:contain;border-radius:20px;background:var(--teal-l)}
+.repas{display:flex;align-items:center;gap:14px;border-radius:22px;padding:14px 16px 14px 20px}
+.rayon{font-size:20px;font-weight:700;margin-top:6px}
+.produits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.produit{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;text-align:left;font-size:21px}
+.produit .case{width:34px;height:34px;flex-shrink:0;border-radius:10px;border:3px solid #9A8B78;display:flex;align-items:center;justify-content:center}
+.produit.pris{background:#F4EFFC;border-color:#C9B6EE;color:var(--muted)}
+.produit.pris .nom{text-decoration:line-through}
+.produit.pris .case{background:var(--violet);border-color:var(--violet)}
+.etape{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:22px;border:3px solid var(--line)}
+.etape.en{border-color:var(--bleu);background:var(--bleu-l)}
+.etape .n{width:48px;height:48px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;background:#F3E6D6;color:var(--muted)}
+.etape.en .n{background:var(--bleu);color:#fff}
+.choix3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.choix3 button{min-height:76px;border-radius:20px;border:3px solid var(--c);background:#fff;color:var(--c);font-size:23px;font-weight:700}
+.choix3 button.on{background:var(--c);color:#fff}
+.reglages-lien{display:block;text-align:center;margin-top:28px;font-size:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="deco a" aria-hidden="true"></div>
+<div class="deco b" aria-hidden="true"></div>
+<main id="app"></main>
+
+<script>
+"use strict";
+/* =========================================================
+   Sibile – application d'aide au quotidien (PWA, sans framework)
+   Les données restent sur l'iPad (localStorage, clé "sibile_v1").
+   ========================================================= */
+const KEY = "sibile_v1";
+
+/* ---------- Icônes (SVG en trait) ---------- */
+const I = {
+  coche:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`,
+  soleil:(c="#fff",s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`,
+  cloche:(c,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+  tel:(c,s=42)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>`,
+  coeur:(c,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  panier:(c,s=42)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14l-1.5 9.5a2 2 0 0 1-2 1.5h-7a2 2 0 0 1-2-1.5z"/><path d="M8.5 10l3.5-6 3.5 6"/></svg>`,
+  photo:(c,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>`,
+  fleche:(c="#fff",s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`,
+  retour:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`,
+  plus:(c="currentColor",s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+  video:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>`,
+  hp:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2.5v6H6l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
+  envoyer:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>`,
+  info:(c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>`,
+  bouclier:(c="#fff",s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3.5v6c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V6z"/></svg>`,
+  courbe:(c="#fff",s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-6 4 4 8-9"/><path d="M15 9h6v6"/></svg>`,
+  changer:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg>`,
+  mail:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>`
+};
+
+/* ---------- Contenu ---------- */
+const TYPES = {
+  med:  {nom:"Médicaments", c:"#2457C5", cl:"#EAF0FC"},
+  sport:{nom:"Sport",       c:"#C2410C", cl:"#FFEDE3"},
+  rdv:  {nom:"Rendez-vous", c:"#6D3FC0", cl:"#F1EBFB"},
+  dem:  {nom:"Démarches",   c:"#0F766E", cl:"#DDF1EE"}
+};
+const ETAPES = [
+  {sem:"Semaines 1 et 2", min:10, pente:"sans pente"},
+  {sem:"Semaines 3 et 4", min:15, pente:"sans pente"},
+  {sem:"Semaines 5 et 6", min:20, pente:"sans pente"},
+  {sem:"Semaines 7 et 8", min:20, pente:"pente 1 à 3 %"}
+];
+function exercices(){
+  const e = ETAPES[S.etape] || ETAPES[0];
+  return [
+    {id:"tapis",   nom:"Marche sur le tapis",            d:`${e.min} min, 2 à 3 km/h, ${e.pente}, mains sur les poignées`},
+    {id:"chaise",  nom:"Se lever de la chaise",          d:"2 fois 8 levers, bras croisés"},
+    {id:"pointes", nom:"Sur la pointe des pieds",        d:"2 fois 10, en se tenant au dossier"},
+    {id:"bras",    nom:"Bras avec 2 bouteilles d’eau",   d:"2 fois 10 levers, assise"},
+    {id:"etire",   nom:"Étirements assis",               d:"5 minutes, en douceur"}
+  ];
+}
+const RAYONS = {fruits:"Fruits et légumes", frais:"Frais", pain:"Boulangerie", epicerie:"Épicerie", maison:"Maison et hygiène", autre:"Autres"};
+const MENUS = {
+  matin:{nom:"Matin", bg:"#FFF1C7", c:"#7A4A00", idees:[
+    {t:"Pain complet, fromage blanc nature et une pomme", ing:[["Pain complet","pain"],["Fromage blanc nature","frais"],["Pommes","fruits"]]},
+    {t:"Flocons d’avoine au lait et quelques noix", ing:[["Flocons d’avoine","epicerie"],["Lait","frais"],["Noix","epicerie"]]},
+    {t:"Œuf à la coque, tartine de pain complet et un kiwi", ing:[["Œufs","frais"],["Pain complet","pain"],["Kiwis","fruits"]]}
+  ]},
+  midi:{nom:"Midi", bg:"#E3F3E9", c:"#17603C", idees:[
+    {t:"Poulet rôti, haricots verts et 2 petites pommes de terre", ing:[["Poulet","frais"],["Haricots verts","fruits"],["Pommes de terre","fruits"]]},
+    {t:"Filet de poisson, lentilles et carottes", ing:[["Filets de poisson","frais"],["Lentilles","epicerie"],["Carottes","fruits"]]},
+    {t:"Omelette aux champignons, salade verte et pain complet", ing:[["Œufs","frais"],["Champignons","fruits"],["Salade verte","fruits"],["Pain complet","pain"]]}
+  ]},
+  soir:{nom:"Soir", bg:"#EEE7FA", c:"#55309B", idees:[
+    {t:"Soupe de légumes, tranche de jambon et un yaourt nature", ing:[["Légumes pour la soupe","fruits"],["Jambon","frais"],["Yaourts nature","frais"]]},
+    {t:"Salade de quinoa, tomates et thon", ing:[["Quinoa","epicerie"],["Tomates","fruits"],["Thon en boîte","epicerie"]]},
+    {t:"Ratatouille, un peu de riz complet et du fromage", ing:[["Courgettes","fruits"],["Aubergines","fruits"],["Poivrons","fruits"],["Riz complet","epicerie"],["Fromage","frais"]]}
+  ]}
+};
+const HABITUELS = [["Lait","frais"],["Bananes","fruits"],["Beurre","frais"],["Pain complet","pain"],["Café","epicerie"],["Eau","epicerie"],["Savon","maison"],["Papier toilette","maison"]];
+const COULEURS_CONTACT = ["#C2410C","#2457C5","#6D3FC0","#0F766E","#1F7A4D","#B45309"];
+
+/* ---------- Données ---------- */
+let S;
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function defaut(){
+  return {
+    v:1, nom:"Mamie Yo", etape:0,
+    rappels:[
+      {id:uid(), titre:"Médicament du matin", heure:"08:00", type:"med", date:null},
+      {id:uid(), titre:"Marche sur le tapis", heure:"10:00", type:"sport", date:null},
+      {id:uid(), titre:"Médicament du soir", heure:"19:00", type:"med", date:null}
+    ],
+    faits:{}, sport:{}, ressenti:{}, repas:{},
+    courses:[],
+    contacts:[{id:uid(), nom:"Marlyne", appli:"facetime", ident:""}]
+  };
+}
+function charger(){
+  try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
+  if(!S || S.v !== 1) S = defaut();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Impossible d’enregistrer sur cet iPad"); } }
+
+/* ---------- Outils ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const cle = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const auj = () => cle(new Date());
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const Maj = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dateLongue = d => `${Maj(JOURS[d.getDay()])} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+const heureFr = h => { const [a,b] = (h||"").split(":"); return a ? `${parseInt(a,10)} h ${b}` : ""; };
+function lundi(d){ const x = new Date(d); const j = (x.getDay()+6)%7; x.setDate(x.getDate()-j); x.setHours(12,0,0,0); return x; }
+function toast(msg){
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+function parler(texte){
+  if(!("speechSynthesis" in window)){ toast("La lecture à voix haute n’est pas disponible"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+function rappelsDu(k){
+  return S.rappels.filter(r => !r.date || r.date === k).sort((a,b) => (a.heure||"").localeCompare(b.heure||""));
+}
+
+/* ---------- Morceaux d'interface ---------- */
+function entete(titre, retour = "#/", extra = ""){
+  return `<div class="top">
+    <a class="retour" href="${retour}">${I.retour}${retour === "#/" ? "Accueil" : "Retour"}</a>
+    <h1>${titre}</h1>${extra}
+    <span class="marque">Sibile</span>
+  </div>`;
+}
+function ligneRappel(r, k){
+  const t = TYPES[r.type] || TYPES.med;
+  const f = !!(S.faits[k] && S.faits[k][r.id]);
+  return `<button class="coche ${f ? "fait" : ""}" style="--c:${t.c};--cl:${t.cl}" aria-pressed="${f}" data-act="rappel" data-id="${r.id}">
+    <span class="rond">${f ? I.coche() : ""}</span>
+    <span><span class="h" style="display:block">${heureFr(r.heure)}</span><span class="t">${esc(r.titre)}</span></span>
+  </button>`;
+}
+
+/* ---------- Écrans ---------- */
+const V = {};
+
+V.accueil = () => {
+  const k = auj(), liste = rappelsDu(k);
+  const nb = liste.filter(r => S.faits[k] && S.faits[k][r.id]).length;
+  return `
+  <div class="top" style="justify-content:space-between">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h1>Bonjour ${esc(S.nom)}</h1>
+      <p style="font-size:26px" class="muted">${dateLongue(new Date())}</p>
+    </div>
+    <div class="logo"><span class="soleil">${I.soleil("#fff",34)}</span><span class="marque">Sibile</span></div>
+  </div>
+  <div class="cols">
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2>Aujourd’hui</h2>
+        <span class="badge" style="background:#FFE6A6;color:#6B4200">${nb} sur ${liste.length} faits</span></div>
+      ${liste.length ? liste.map(r => ligneRappel(r,k)).join("") : `<p class="muted">Aucun rappel aujourd’hui.</p>`}
+      <p class="small muted" style="margin-top:6px">Touchez une ligne quand c’est fait.</p>
+    </section>
+    <div>
+      <div class="tuiles">
+        <a class="tuile" href="#/rappels" style="background:#2457C5"><span class="ico">${I.cloche("#2457C5")}</span><span><b>Mes rappels</b><span class="s">Médicaments, rendez-vous</span></span></a>
+        <a class="tuile" href="#/appeler" style="background:#1F7A4D"><span class="ico">${I.tel("#1F7A4D")}</span><span><b>Appeler</b><span class="s">FaceTime ou WhatsApp</span></span></a>
+        <a class="tuile" href="#/journee" style="background:#C2410C"><span class="ico">${I.coeur("#C2410C")}</span><span><b>Ma journée</b><span class="s">Mon sport et mes repas</span></span></a>
+        <a class="tuile" href="#/courses" style="background:#6D3FC0"><span class="ico">${I.panier("#6D3FC0")}</span><span><b>Mes courses</b><span class="s">Ma liste</span></span></a>
+      </div>
+      <a class="bande" href="#/courrier"><span class="ico">${I.photo("#0F766E")}</span>
+        <span class="grow" style="position:relative"><b style="font-size:34px;display:block">Comprendre un courrier</b><span>Une lettre, un mail : on regarde ensemble</span></span>${I.fleche()}</a>
+    </div>
+  </div>
+  <a class="reglages-lien" href="#/reglages">Réglages (pour Marlyne)</a>`;
+};
+
+V.journee = () => {
+  const k = auj(), fait = S.sport[k] || {}, ex = exercices();
+  const nb = ex.filter(e => fait[e.id]).length;
+  const ch = S.repas[k] || {};
+  const repas = Object.entries(MENUS).map(([id,m]) => {
+    const i = (ch[id] || 0) % m.idees.length;
+    return `<div class="repas" style="background:${m.bg}">
+      <div class="grow"><span style="font-size:20px;font-weight:700;color:${m.c};display:block">${m.nom}</span><span style="font-size:22px">${m.idees[i].t}</span></div>
+      <button class="btn petit contour" style="color:${m.c}" data-act="repas" data-id="${id}" aria-label="Changer le repas du ${m.nom.toLowerCase()}">${I.changer}Changer</button>
+    </div>`;
+  }).join("");
+  return `${entete("Ma journée","#/",`<a class="btn" href="#/progres" style="border-radius:999px">${I.courbe()}Mes progrès</a>`)}
+  <div class="cols egal">
+    <section class="card">
+      <div class="row"><span class="ico" style="width:56px;height:56px;border-radius:18px;background:#C2410C;display:flex;align-items:center;justify-content:center">${I.coeur("#fff",32)}</span>
+        <div class="grow"><h2>Mon sport du jour</h2><span class="small muted">Environ 25 minutes, à votre rythme</span></div>
+        <span class="badge" style="background:#FFE2D1;color:#8A2E08">${nb} / ${ex.length}</span></div>
+      ${ex.map(e => { const f = !!fait[e.id];
+        return `<button class="coche ${f ? "fait" : ""}" style="--c:#C2410C;--cl:#FFEDE3;min-height:72px" aria-pressed="${f}" data-act="sport" data-id="${e.id}">
+          <span class="rond" style="width:44px;height:44px">${f ? I.coche("#fff",24) : ""}</span>
+          <span><span class="t" style="font-weight:700;display:block;font-size:22px">${e.nom}</span><span class="d">${e.d}</span></span></button>`; }).join("")}
+      <div class="alerte" style="background:#FFF6D6;color:#4A3300">${I.info("#6B4200")}<p>Malaise, tremblements ou sueurs ? Arrêtez-vous, asseyez-vous et prenez du sucre comme votre médecin l’a indiqué.</p></div>
+    </section>
+    <section class="card">
+      <div class="row"><span style="width:56px;height:56px;border-radius:18px;background:#1F7A4D;display:flex;align-items:center;justify-content:center">${I.panier("#fff",30)}</span>
+        <div><h2>Mes repas</h2><span class="small muted">Équilibrés, adaptés au diabète</span></div></div>
+      ${repas}
+      <a class="btn contour" style="color:#6D3FC0" href="#/courses" data-act="ingredients">${I.plus()}Mettre les ingrédients dans mes courses</a>
+      <p class="small muted">Des légumes à volonté, un peu de féculents à chaque repas, de l’eau plutôt que des boissons sucrées.</p>
+      <p class="small muted" style="font-weight:700">Programme et menus à valider avec votre médecin.</p>
+    </section>
+  </div>`;
+};
+
+V.progres = () => {
+  const l = lundi(new Date()), noms = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+  const e = ETAPES[S.etape] || ETAPES[0];
+  let nb = 0;
+  const jours = noms.map((n,i) => {
+    const d = new Date(l); d.setDate(l.getDate()+i); const k = cle(d);
+    const f = !!(S.sport[k] && S.sport[k].tapis); if(f) nb++;
+    return `<div class="jour ${f ? "fait" : ""}" aria-label="${JOURS[d.getDay()]} : ${f ? "marche faite" : "pas de marche"}">
+      <span style="font-size:19px;font-weight:700">${n}</span><span class="pt">${f ? I.coche("#fff",24) : ""}</span><span style="font-size:16px" class="muted">${f ? e.min + " min" : "–"}</span></div>`;
+  }).join("");
+  const res = S.ressenti[auj()];
+  const opts = [["bien","Bien","#1F7A4D","#E3F3E9","Parfait ! Continuez comme ça."],
+                ["fatiguee","Fatiguée","#B45309","#FFF1C7","Restez à la même durée cette semaine, sans augmenter."],
+                ["pasbien","Pas bien","#B42318","#FDE7E4","Arrêtez pour aujourd’hui et parlez-en à votre médecin."]];
+  const choisi = opts.find(o => o[0] === res);
+  // Passer à l'étape suivante : au moins 4 marches cette semaine et pas de « Pas bien »
+  const semaineKeys = [...Array(7)].map((_,i) => { const d = new Date(l); d.setDate(l.getDate()+i); return cle(d); });
+  const pasBien = semaineKeys.some(k => S.ressenti[k] === "pasbien");
+  const peutMonter = S.etape < 2 ? (nb >= 4 && !pasBien) : false;
+  const etapes = ETAPES.map((x,i) => `<div class="etape ${i === S.etape ? "en" : ""}">
+      <span class="n">${i+1}</span>
+      <div class="grow"><span style="font-size:19px;font-weight:700;display:block" class="muted">${x.sem}</span><span style="font-size:22px">${x.min} min · 2 à 3 km/h · ${x.pente}</span></div>
+      <span class="badge" style="${i === S.etape ? "background:#2457C5;color:#fff" : i < S.etape ? "background:#E3F3E9;color:#17603C" : "background:#F3E6D6;color:#5C4A36"}">${i === S.etape ? "En cours" : i < S.etape ? "Fait" : "À venir"}</span>
+    </div>`).join("");
+  return `${entete("Mes progrès","#/journee")}
+  <div class="cols egal">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <section class="card">
+        <div class="row" style="justify-content:space-between"><h2>Cette semaine</h2><span class="muted">Objectif : 5 marches</span></div>
+        <div class="jours">${jours}</div>
+        <div class="barre"><div style="width:${Math.min(100, nb/5*100)}%"></div></div>
+        <p><b>${nb} marche${nb > 1 ? "s" : ""} sur 5</b> · ${nb*e.min} minutes au total</p>
+        <p class="small muted">La marche se coche dans « Ma journée ».</p>
+      </section>
+      <section class="card">
+        <h2>Comment vous sentez-vous après la marche ?</h2>
+        <div class="choix3">${opts.map(o => `<button class="${res === o[0] ? "on" : ""}" style="--c:${o[2]}" aria-pressed="${res === o[0]}" data-act="ressenti" data-id="${o[0]}">${o[1]}</button>`).join("")}</div>
+        ${choisi ? `<p style="padding:12px 16px;border-radius:16px;background:${choisi[3]}">${choisi[4]}</p>` : ""}
+      </section>
+    </div>
+    <section class="card">
+      <div class="row"><span style="width:56px;height:56px;border-radius:18px;background:#2457C5;display:flex;align-items:center;justify-content:center">${I.courbe("#fff",32)}</span>
+        <div><h2>Mon programme tapis</h2><span class="small muted">Un petit pas de plus toutes les 2 semaines</span></div></div>
+      ${etapes}
+      ${peutMonter ? `<button class="btn" data-act="etape-suivante">Passer à l’étape ${S.etape+2}</button>` : ""}
+      <p class="small muted"><b>La pente seulement avec l’accord du médecin.</b> Toujours la clé de sécurité accrochée aux vêtements.</p>
+    </section>
+  </div>`;
+};
+
+V.courses = () => {
+  const groupes = {};
+  S.courses.forEach(p => { (groupes[p.rayon] = groupes[p.rayon] || []).push(p); });
+  const nbPris = S.courses.filter(p => p.pris).length;
+  const liste = Object.keys(RAYONS).filter(r => groupes[r]).map(r => `
+    <span class="rayon">${RAYONS[r]}</span>
+    <div class="produits">${groupes[r].map(p => `<button class="produit ${p.pris ? "pris" : ""}" aria-pressed="${p.pris}" data-act="produit" data-id="${p.id}">
+      <span class="case">${p.pris ? I.coche("#fff",22) : ""}</span><span class="nom">${esc(p.nom)}</span></button>`).join("")}</div>`).join("");
+  const noms = new Set(S.courses.map(p => p.nom.toLowerCase()));
+  return `${entete("Mes courses")}
+  <div class="cols" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2>Ma liste</h2>
+        <span class="badge" style="background:#EEE7FA;color:#55309B">${nbPris} sur ${S.courses.length} dans le panier</span></div>
+      ${liste || `<p class="muted">La liste est vide. Ajoutez un produit à droite.</p>`}
+      ${nbPris ? `<button class="btn contour" style="color:#55309B;margin-top:8px" data-act="vider">Retirer les produits pris</button>` : ""}
+      <p class="small muted">Au magasin, touchez un produit quand il est dans le panier.</p>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <section class="card">
+        <h2>Ajouter un produit</h2>
+        <form data-form="produit" class="row">
+          <label class="grow"><span class="sr">Nom du produit</span><input type="text" name="nom" placeholder="Ex. : lait" autocomplete="off" enterkeyhint="done"></label>
+          <button class="btn" style="min-height:60px">${I.plus("#fff")}<span class="sr">Ajouter</span></button>
+        </form>
+        <p class="small muted">Pour dicter : touchez la case, puis le micro du clavier.</p>
+        <span style="font-weight:700" class="muted">Mes habituels</span>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">${HABITUELS.map(([n]) => { const on = noms.has(n.toLowerCase());
+          return `<button class="pastille ${on ? "on" : ""}" aria-pressed="${on}" data-act="habituel" data-id="${esc(n)}">${on ? I.coche("currentColor",22) : I.plus("currentColor",22)}${esc(n)}</button>`; }).join("")}</div>
+      </section>
+      <section class="card">
+        <h2>Pour mes repas</h2>
+        <button class="btn" style="background:#C2410C" data-act="ingredients">${I.plus("#fff")}Ajouter les ingrédients de mes repas</button>
+        <p class="small muted">Les ingrédients des menus du jour de « Ma journée » s’ajoutent dans les bons rayons.</p>
+      </section>
+    </div>
+  </div>`;
+};
+
+V.appeler = () => {
+  const cartes = S.contacts.map((c,i) => {
+    const col = COULEURS_CONTACT[i % COULEURS_CONTACT.length];
+    const id = (c.ident || "").trim();
+    let boutons;
+    if(!id){
+      boutons = `<p class="small muted" style="text-align:center">À configurer dans les réglages.</p>`;
+    } else if(c.appli === "whatsapp"){
+      const num = id.replace(/[^\d+]/g,"").replace(/^0/,"33").replace(/^\+/,"");
+      boutons = `<a class="btn" style="background:#1F7A4D" href="https://wa.me/${num}">${I.tel("#fff",28)}Ouvrir WhatsApp</a>
+        <p class="small muted" style="text-align:center">Puis touchez le téléphone ou la caméra en haut.</p>`;
+    } else {
+      boutons = `<a class="btn" style="background:#1F7A4D" href="facetime:${encodeURIComponent(id)}">${I.video()}Vidéo</a>
+        <a class="btn contour" style="color:#17603C" href="facetime-audio:${encodeURIComponent(id)}">${I.tel("#17603C",26)}Audio</a>
+        <a class="btn contour btn petit" style="color:#5C4A36" href="sms:${encodeURIComponent(id)}">Envoyer un message</a>`;
+    }
+    return `<div class="card" style="align-items:center;text-align:center">
+      <span class="avatar" style="background:${col}" aria-hidden="true">${esc((c.nom || "?").charAt(0).toUpperCase())}</span>
+      <b style="font-size:30px">${esc(c.nom)}</b>
+      <span class="small" style="padding:4px 12px;border-radius:999px;background:#F6EEE3">${c.appli === "whatsapp" ? "WhatsApp" : "FaceTime"}</span>
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px">${boutons}</div>
+    </div>`;
+  }).join("");
+  return `${entete("Appeler")}
+  <div class="contacts">${cartes}</div>
+  <p class="small muted" style="margin-top:20px">Les contacts se modifient dans les réglages, en bas de l’accueil.</p>`;
+};
+
+let photoCourrier = null; // { file, url }
+V.courrier = () => `${entete("Comprendre un courrier")}
+  <div class="cols egal">
+    <section class="card">
+      <h2>Mon courrier</h2>
+      ${photoCourrier ? `<img class="photo" src="${photoCourrier.url}" alt="Photo du courrier">` :
+        `<div class="photo" style="height:260px;display:flex;align-items:center;justify-content:center" aria-hidden="true">${I.mail("#0F766E",80)}</div>`}
+      <label class="btn" style="background:#0F766E;min-height:84px;font-size:26px;flex-direction:row">${I.photo("#fff",36)}${photoCourrier ? "Reprendre la photo" : "Prendre en photo"}
+        <input class="sr" type="file" accept="image/*" capture="environment" data-input="photo"></label>
+      ${photoCourrier ? `<button class="btn" style="background:#C2410C" data-act="partager">${I.envoyer()}Envoyer à Marlyne</button>` : ""}
+      <p class="small muted">Bientôt : Sibile vous expliquera le courrier toute seule. En attendant, envoyez la photo à Marlyne.</p>
+    </section>
+    <section class="card">
+      <h2>Les bons réflexes contre les arnaques</h2>
+      <div class="bloc" style="background:#FDE7E4"><span class="o" style="background:#B42318">${I.bouclier()}</span>
+        <p>Votre banque, les impôts ou la Sécurité sociale ne demandent <b>jamais</b> vos codes ou votre carte bancaire par mail, SMS ou téléphone.</p></div>
+      <div class="bloc" style="background:#FFF1C7"><span class="o" style="background:#B45309">!</span>
+        <p>Un message urgent ou menaçant (« dernier rappel », « colis bloqué », « compte suspendu ») : ne cliquez sur rien.</p></div>
+      <div class="bloc" style="background:#EAF0FC"><span class="o" style="background:#2457C5">?</span>
+        <p>Un doute ? Prenez-le en photo et envoyez-le à Marlyne avant de faire quoi que ce soit.</p></div>
+      <button class="btn" data-act="lire-conseils">${I.hp()}Écouter ces conseils</button>
+    </section>
+  </div>`;
+
+V.rappels = () => {
+  const k = auj(), l = new Date();
+  const quotidiens = S.rappels.filter(r => !r.date).sort((a,b) => a.heure.localeCompare(b.heure));
+  const cases = [...Array(6)].map((_,i) => {
+    const d = new Date(l); d.setDate(l.getDate()+i+1); const kk = cle(d);
+    const dates = S.rappels.filter(r => r.date === kk).sort((a,b) => a.heure.localeCompare(b.heure));
+    return `<div class="cellule"><b>${Maj(JOURS[d.getDay()])} ${d.getDate()}</b>
+      ${dates.map(r => { const t = TYPES[r.type]; return `<span class="puce" style="background:${t.cl}"><i style="background:${t.c}"></i><span>${heureFr(r.heure)} · ${esc(r.titre)}</span><button data-act="suppr-rappel" data-id="${r.id}" aria-label="Supprimer ${esc(r.titre)}">×</button></span>`; }).join("")}
+      ${dates.length ? "" : `<span class="small muted">Rappels de tous les jours seulement</span>`}</div>`;
+  }).join("");
+  return `${entete("Mes rappels")}
+  <div class="cols">
+    <section class="card">
+      <div><h2>Aujourd’hui</h2><span class="muted">${dateLongue(l)}</span></div>
+      ${rappelsDu(k).map(r => ligneRappel(r,k)).join("") || `<p class="muted">Aucun rappel aujourd’hui.</p>`}
+      <p class="small muted">Pour qu’une alerte sonne, créez-la aussi dans l’app Rappels de l’iPad.</p>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <section class="card">
+        <h2>Cette semaine</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${Object.values(TYPES).map(t => `<span class="row small" style="gap:8px"><i style="width:16px;height:16px;border-radius:50%;background:${t.c};display:inline-block"></i>${t.nom}</span>`).join("")}</div>
+        <div class="semaine">${cases}</div>
+        <span style="font-weight:700" class="muted">Tous les jours</span>
+        <div style="display:flex;flex-direction:column;gap:6px">${quotidiens.map(r => { const t = TYPES[r.type]; return `<span class="puce" style="background:${t.cl};font-size:19px"><i style="background:${t.c}"></i><span>${heureFr(r.heure)} · ${esc(r.titre)}</span><button data-act="suppr-rappel" data-id="${r.id}" aria-label="Supprimer ${esc(r.titre)}">×</button></span>`; }).join("")}</div>
+      </section>
+      <section class="card">
+        <h2>Ajouter un rappel</h2>
+        <form data-form="rappel" style="display:flex;flex-direction:column;gap:14px">
+          <label>Quoi ?<input type="text" name="titre" required placeholder="Ex. : appeler la mutuelle" autocomplete="off"></label>
+          <div class="row" style="align-items:flex-end;flex-wrap:wrap">
+            <label class="grow">Heure<input type="time" name="heure" value="09:00" required></label>
+            <label class="grow">Type<select name="type">${Object.entries(TYPES).map(([id,t]) => `<option value="${id}" ${id === "dem" ? "selected" : ""}>${t.nom}</option>`).join("")}</select></label>
+          </div>
+          <label>Quel jour ? (vide = tous les jours)<input type="date" name="date"></label>
+          <button class="btn">${I.plus("#fff")}Ajouter le rappel</button>
+        </form>
+      </section>
+    </div>
+  </div>`;
+};
+
+V.reglages = () => `${entete("Réglages")}
+  <div class="cols egal">
+    <section class="card">
+      <h2>Accueil</h2>
+      <form data-form="nom" class="row" style="align-items:flex-end">
+        <label class="grow">Nom affiché après « Bonjour »<input type="text" name="nom" value="${esc(S.nom)}"></label>
+        <button class="btn">OK</button>
+      </form>
+      <h2 style="margin-top:12px">Programme tapis</h2>
+      <label>Étape en cours<select data-input="etape">${ETAPES.map((e,i) => `<option value="${i}" ${i === S.etape ? "selected" : ""}>${i+1}. ${e.sem} : ${e.min} min, ${e.pente}</option>`).join("")}</select></label>
+      <p class="small muted">L’étape 4 (avec pente) seulement si le médecin est d’accord.</p>
+      <h2 style="margin-top:12px">Sauvegarde</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn" data-act="export">Exporter</button>
+        <label class="btn contour" style="color:#2457C5;flex-direction:row">Importer<input class="sr" type="file" accept="application/json,.json" data-input="import"></label>
+        <button class="btn contour" style="color:#B42318" data-act="effacer">Tout effacer</button>
+      </div>
+      <p class="small muted">Les données restent sur cet iPad. Exportez de temps en temps.</p>
+    </section>
+    <section class="card">
+      <h2>Contacts à appeler</h2>
+      ${S.contacts.map(c => `<form data-form="contact" data-id="${c.id}" style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:var(--soft)">
+        <div class="row" style="flex-wrap:wrap;align-items:flex-end">
+          <label class="grow">Prénom<input type="text" name="nom" value="${esc(c.nom)}"></label>
+          <label style="min-width:170px">Appli<select name="appli"><option value="facetime" ${c.appli !== "whatsapp" ? "selected" : ""}>FaceTime</option><option value="whatsapp" ${c.appli === "whatsapp" ? "selected" : ""}>WhatsApp</option></select></label>
+        </div>
+        <label>${c.appli === "whatsapp" ? "Numéro WhatsApp" : "Numéro ou adresse Apple (e-mail)"}<input type="text" name="ident" value="${esc(c.ident)}" inputmode="email" autocapitalize="off"></label>
+        <div class="row"><button class="btn petit">Enregistrer</button><button type="button" class="btn petit contour" style="color:#B42318" data-act="suppr-contact" data-id="${c.id}">Supprimer</button></div>
+      </form>`).join("")}
+      <button class="btn contour" style="color:#1F7A4D" data-act="ajout-contact">${I.plus()}Ajouter un contact</button>
+    </section>
+  </div>`;
+
+/* ---------- Routeur ---------- */
+const ROUTES = {"":"accueil", journee:"journee", progres:"progres", courses:"courses", appeler:"appeler", courrier:"courrier", rappels:"rappels", reglages:"reglages"};
+function rendre(){
+  const r = location.hash.replace(/^#\/?/,"");
+  const v = ROUTES[r] || "accueil";
+  document.getElementById("app").innerHTML = V[v]();
+  document.title = v === "accueil" ? "Sibile" : "Sibile – " + (document.querySelector("h1")?.textContent || "");
+}
+window.addEventListener("hashchange", () => { rendre(); window.scrollTo(0,0); });
+
+/* ---------- Actions ---------- */
+function ajouterProduit(nom, rayon){
+  nom = nom.trim(); if(!nom) return false;
+  if(S.courses.some(p => p.nom.toLowerCase() === nom.toLowerCase())) return false;
+  if(!rayon){ const h = HABITUELS.find(x => x[0].toLowerCase() === nom.toLowerCase()); rayon = h ? h[1] : "autre"; }
+  S.courses.push({id:uid(), nom:Maj(nom), rayon, pris:false});
+  return true;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act, id = b.dataset.id, k = auj();
+  switch(act){
+    case "rappel": (S.faits[k] = S.faits[k] || {})[id] = !S.faits[k][id]; break;
+    case "sport":  (S.sport[k] = S.sport[k] || {})[id] = !S.sport[k][id]; break;
+    case "repas":  { const r = S.repas[k] = S.repas[k] || {}; r[id] = ((r[id] || 0) + 1) % MENUS[id].idees.length; break; }
+    case "ressenti": S.ressenti[k] = S.ressenti[k] === id ? null : id; break;
+    case "etape-suivante": S.etape = Math.min(2, S.etape + 1); toast("Bravo ! Nouvelle étape."); break;
+    case "produit": { const p = S.courses.find(x => x.id === id); if(p) p.pris = !p.pris; break; }
+    case "vider": S.courses = S.courses.filter(p => !p.pris); break;
+    case "habituel": {
+      const i = S.courses.findIndex(p => p.nom.toLowerCase() === id.toLowerCase());
+      if(i >= 0) S.courses.splice(i,1); else ajouterProduit(id);
+      break;
+    }
+    case "ingredients": {
+      const ch = S.repas[k] || {}; let n = 0;
+      Object.entries(MENUS).forEach(([m,menu]) => menu.idees[(ch[m] || 0) % menu.idees.length].ing.forEach(([nom,ray]) => { if(ajouterProduit(nom, ray)) n++; }));
+      toast(n ? `${n} produit${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la liste` : "Tout est déjà dans la liste");
+      break;
+    }
+    case "suppr-rappel": S.rappels = S.rappels.filter(r => r.id !== id); break;
+    case "lire-conseils": parler("Votre banque, les impôts ou la Sécurité sociale ne demandent jamais vos codes ou votre carte bancaire par mail, SMS ou téléphone. Un message urgent ou menaçant : ne cliquez sur rien. Un doute ? Prenez-le en photo et envoyez-le à Marlyne."); return;
+    case "partager": partagerPhoto(); return;
+    case "ajout-contact": S.contacts.push({id:uid(), nom:"Nouveau contact", appli:"facetime", ident:""}); break;
+    case "suppr-contact": if(confirm("Supprimer ce contact ?")) S.contacts = S.contacts.filter(c => c.id !== id); else return; break;
+    case "export": exporter(); return;
+    case "effacer": if(confirm("Effacer toutes les données de Sibile sur cet iPad ?")){ S = defaut(); toast("Données effacées"); } else return; break;
+    default: return;
+  }
+  save(); rendre();
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-form]"); if(!f) return;
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  switch(f.dataset.form){
+    case "produit": if(!ajouterProduit(d.nom || "")) toast("Déjà dans la liste"); break;
+    case "rappel": S.rappels.push({id:uid(), titre:d.titre.trim(), heure:d.heure, type:d.type, date:d.date || null}); toast("Rappel ajouté"); break;
+    case "nom": S.nom = (d.nom || "").trim() || "Mamie Yo"; toast("Enregistré"); break;
+    case "contact": { const c = S.contacts.find(x => x.id === f.dataset.id); if(c){ c.nom = d.nom.trim() || c.nom; c.appli = d.appli; c.ident = d.ident.trim(); } toast("Contact enregistré"); break; }
+  }
+  save(); rendre();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.dataset.input === "photo" && t.files[0]){
+    if(photoCourrier) URL.revokeObjectURL(photoCourrier.url);
+    photoCourrier = {file:t.files[0], url:URL.createObjectURL(t.files[0])};
+    rendre();
+  } else if(t.dataset.input === "etape"){
+    S.etape = parseInt(t.value,10) || 0; save(); toast("Étape enregistrée");
+  } else if(t.dataset.input === "import" && t.files[0]){
+    const r = new FileReader();
+    r.onload = () => { try{ const x = JSON.parse(r.result); if(x && x.v === 1){ S = x; save(); rendre(); toast("Sauvegarde importée"); } else toast("Fichier non reconnu"); }catch(err){ toast("Fichier non reconnu"); } };
+    r.readAsText(t.files[0]);
+  }
+});
+async function partagerPhoto(){
+  if(!photoCourrier) return;
+  const data = {files:[photoCourrier.file], title:"Courrier", text:"Tu peux m’expliquer ce courrier ?"};
+  if(navigator.canShare && navigator.canShare({files:data.files})){
+    try{ await navigator.share(data); }catch(e){ /* partage annulé */ }
+  } else toast("Le partage n’est pas disponible ici");
+}
+function exporter(){
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `sibile-sauvegarde-${auj()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Démarrage ---------- */
+charger(); rendre();
+// Change de jour automatiquement si l'appli reste ouverte
+let jourAffiche = auj();
+setInterval(() => { if(auj() !== jourAffiche){ jourAffiche = auj(); rendre(); } }, 60000);
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
