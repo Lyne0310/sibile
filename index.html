@@ -343,7 +343,7 @@ function defaut(){
       {id:uid(), titre:"Marche sur le tapis", heure:"10:00", type:"sport", date:null},
       {id:uid(), titre:"Médicament du soir", heure:"19:00", type:"med", date:null}
     ],
-    faits:{}, sport:{}, ressenti:{}, repas:{}, activites:{},
+    faits:{}, sport:{}, ressenti:{}, repas:{}, activites:{}, programme:{},
     courses:[],
     contacts:[{id:uid(), nom:"Marlyne", appli:"facetime", ident:""}]
   };
@@ -352,6 +352,15 @@ function charger(){
   try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
   if(!S || S.v !== 1) S = defaut();
   if(!S.activites) S.activites = {};
+  if(!S.programme){
+    // Migration : la 1re marche « tapis » d'un jour validé devient la marche du programme (pas un ajout)
+    S.programme = {};
+    Object.keys(S.activites).forEach(k => {
+      if(!(S.sport[k] && S.sport[k].tapis)) return;
+      const i = S.activites[k].findIndex(a => a.type === "tapis");
+      if(i >= 0){ const a = S.activites[k].splice(i,1)[0]; S.programme[k] = {tapis:{min:a.min, vitesse:a.vitesse, pente:a.pente, km:a.km, kcal:a.kcal, prevu:false}}; }
+    });
+  }
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Impossible d’enregistrer sur cet iPad"); } }
 
@@ -405,11 +414,27 @@ const num = v => { const x = parseFloat(String(v ?? "").replace(",", ".").replac
 const nf = (x, d = 1) => Number(x || 0).toLocaleString("fr-FR", {maximumFractionDigits: d});
 const activitesDu = k => (S.activites && S.activites[k]) || [];
 const estMarche = a => a.type === "tapis" || a.type === "dehors";
+function planTapis(){
+  const e = ETAPES[S.etape] || ETAPES[0], v = 2.5;
+  return {min:e.min, vitesse:v, pente:S.etape >= 3 ? 1 : 0, km:Math.round(v * e.min / 60 * 100) / 100, kcal:0, prevu:true};
+}
+// Valider la marche du programme : enregistre les chiffres prévus, sauf si elle a déjà mis les vrais
+function setTapisFait(k, oui){
+  (S.sport[k] = S.sport[k] || {}).tapis = oui;
+  if(oui){ if(!(S.programme[k] && S.programme[k].tapis)) (S.programme[k] = S.programme[k] || {}).tapis = planTapis(); }
+  else if(S.programme[k]) delete S.programme[k].tapis;
+}
+const marcheProg = k => (S.sport[k] && S.sport[k].tapis) ? ((S.programme[k] && S.programme[k].tapis) || planTapis()) : null;
+// Toutes les marches du jour : celle du programme (1 seule) + celles faites en plus
+function marchesDu(k){
+  const p = marcheProg(k);
+  return (p ? [{...p, type:"tapis", prog:true}] : []).concat(activitesDu(k).filter(estMarche));
+}
 function descAct(a){
   const ex = exercices().find(e => e.id === a.exo);
   switch(a.type){
-    case "tapis":  return {titre:"Marche sur le tapis", detail:[`${nf(a.min,0)} min`, `${nf(a.vitesse)} km/h`, `pente ${nf(a.pente)} %`, `${nf(a.km,2)} km`, a.kcal ? `${nf(a.kcal,0)} kcal` : ""].filter(Boolean).join(" · ")};
-    case "dehors": return {titre:"Marche dehors", detail:[`${nf(a.min,0)} min`, a.km ? `${nf(a.km,2)} km` : ""].filter(Boolean).join(" · ")};
+    case "tapis":  return {titre: a.prog ? (a.prevu ? "Marche du programme (chiffres prévus)" : "Marche du programme") : "Marche en plus sur le tapis", detail:[`${nf(a.min,0)} min`, `${nf(a.vitesse)} km/h`, `pente ${nf(a.pente)} %`, `${nf(a.km,2)} km`, a.kcal ? `${nf(a.kcal,0)} kcal` : ""].filter(Boolean).join(" · ")};
+    case "dehors": return {titre:"Marche dehors (en plus)", detail:[`${nf(a.min,0)} min`, a.km ? `${nf(a.km,2)} km` : ""].filter(Boolean).join(" · ")};
     case "serie":  return {titre:"Une série en plus", detail: ex ? ex.nom : ""};
     default:       return {titre: a.texte || "Autre activité", detail: a.min ? `${nf(a.min,0)} min` : ""};
   }
@@ -435,17 +460,19 @@ function formMarche(type){
   if(type === "dehors") return `<form data-form="marche" data-type="dehors" class="form-chiffres">
       <div class="steppers">${stepper("min","Durée","minutes",20,5,0)}${stepper("km","Distance (si vous la connaissez)","km",0,0.1,2)}</div>
       <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}Enregistrer ma marche</button></form>`;
-  return `<form data-form="marche" data-type="tapis" class="form-chiffres">
-      <p class="muted">Recopiez les chiffres affichés sur le tapis à la fin de la marche.</p>
+  const prog = type === "programme", v = prog ? marcheProg(auj()) : null, reel = v && !v.prevu;
+  const p = reel ? v : planTapis();
+  return `<form data-form="marche" data-type="${prog ? "programme" : "tapis"}" class="form-chiffres">
+      <p class="muted">${prog ? "Recopiez les chiffres affichés sur le tapis. Ils <b>remplacent</b> ceux du programme : rien ne s’additionne." : "Une marche faite <b>en plus</b> de celle du programme."}</p>
       <div class="steppers">
-        ${stepper("min","Durée","minutes",e.min,1,0)}
-        ${stepper("vitesse","Vitesse","km/h",2.5,0.1,1)}
-        ${stepper("pente","Pente","%",S.etape >= 3 ? 1 : 0,0.5,1)}
-        ${stepper("km","Distance","km",0,0.05,2)}
-        ${stepper("kcal","Calories","kcal",0,5,0)}
+        ${stepper("min","Durée","minutes",p.min,1,0)}
+        ${stepper("vitesse","Vitesse","km/h",p.vitesse,0.1,1)}
+        ${stepper("pente","Pente","%",p.pente,0.5,1)}
+        ${stepper("km","Distance","km",reel && !p.kmAuto ? p.km : 0,0.05,2)}
+        ${stepper("kcal","Calories","kcal",reel ? p.kcal : 0,5,0)}
       </div>
       <p class="small muted">Distance laissée à 0 : Sibile la calcule avec la vitesse et la durée.</p>
-      <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}Enregistrer ma marche</button></form>`;
+      <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}${reel ? "Corriger ma marche" : "Enregistrer ma marche"}</button></form>`;
 }
 
 V.accueil = () => {
@@ -491,7 +518,7 @@ V.sport = () => {
     ${ex.map((e,i) => { const f = !!fait[e.id];
       return `<a class="exo ${f ? "fait" : ""}" href="#/sport/${e.id}">
         <span class="vignette">${illustration(e.id, 150, e.nom)}</span>
-        <span class="grow"><span class="muted small" style="font-weight:700">Exercice ${i+1}</span><b style="display:block;font-size:25px;line-height:1.2">${e.nom}</b><span class="muted" style="font-size:19px">${e.d}</span></span>
+        <span class="grow"><span class="muted small" style="font-weight:700">Exercice ${i+1}</span><b style="display:block;font-size:25px;line-height:1.2">${e.nom}</b><span class="muted" style="font-size:19px">${e.id === "tapis" && marcheProg(k) && !marcheProg(k).prevu ? "Fait : " + descAct({...marcheProg(k), type:"tapis", prog:true}).detail : e.d}</span></span>
         <span class="etat">${f ? I.coche("#fff",28) : I.fleche("#C2410C",30)}</span>
       </a>`; }).join("")}
   </div>
@@ -553,8 +580,8 @@ V.exo = id => {
   </div>
   ${e.id === "tapis" ? `<section class="card" style="margin-top:22px" id="chiffres">
     <h2>Ce qu’affiche le tapis</h2>
-    ${formMarche("tapis")}
-    ${listeActivites(auj(), "", a => a.type === "tapis") ? `<h2 style="margin-top:10px;font-size:24px">Mes marches d’aujourd’hui</h2>${listeActivites(auj(), "", a => a.type === "tapis")}` : ""}
+    ${formMarche("programme")}
+    ${marcheProg(auj()) ? `<div class="activite" style="background:#E3F3E9;border-color:#B7DEC6"><span class="grow"><b>Compté aujourd’hui : ${descAct({...marcheProg(auj()), type:"tapis", prog:true}).titre}</b><span class="muted" style="display:block;font-size:19px">${descAct({...marcheProg(auj()), type:"tapis", prog:true}).detail}</span></span></div>` : ""}
   </section>` : ""}`;
 };
 
@@ -617,7 +644,7 @@ function dernieresMarches(){
   const l = [];
   for(let j = 0; j < 30 && l.length < 5; j++){
     const d = new Date(); d.setDate(d.getDate()-j);
-    activitesDu(cle(d)).filter(estMarche).slice().reverse().forEach(a => { if(l.length < 5) l.push([d, a]); });
+    marchesDu(cle(d)).slice().reverse().forEach(a => { if(l.length < 5) l.push([d, a]); });
   }
   if(!l.length) return "";
   return `<section class="card"><h2>Mes dernières marches</h2>${l.map(([d,a]) => { const x = descAct(a);
@@ -630,9 +657,9 @@ V.progres = () => {
   let nb = 0, totMin = 0, totKm = 0, totKcal = 0;
   const jours = noms.map((n,i) => {
     const d = new Date(l); d.setDate(l.getDate()+i); const k = cle(d);
-    const marches = activitesDu(k).filter(estMarche);
-    const f = !!(S.sport[k] && S.sport[k].tapis) || marches.length > 0; if(f) nb++;
-    const minJour = marches.length ? marches.reduce((t,a) => t + a.min, 0) : (f ? e.min : 0);
+    const marches = marchesDu(k);
+    const f = marches.length > 0; if(f) nb++;
+    const minJour = marches.reduce((t,a) => t + (a.min || 0), 0);
     totMin += minJour; totKm += marches.reduce((t,a) => t + (a.km || 0), 0); totKcal += marches.reduce((t,a) => t + (a.kcal || 0), 0);
     return `<div class="jour ${f ? "fait" : ""}" aria-label="${JOURS[d.getDay()]} : ${f ? "marche faite" : "pas de marche"}">
       <span style="font-size:19px;font-weight:700">${n}</span><span class="pt">${f ? I.coche("#fff",24) : ""}</span><span style="font-size:16px" class="muted">${f ? nf(minJour,0) + " min" : "–"}</span></div>`;
@@ -875,7 +902,7 @@ document.addEventListener("click", e => {
   const act = b.dataset.act, id = b.dataset.id, k = auj();
   switch(act){
     case "rappel": (S.faits[k] = S.faits[k] || {})[id] = !S.faits[k][id]; break;
-    case "sport":  (S.sport[k] = S.sport[k] || {})[id] = !S.sport[k][id]; break;
+    case "sport":  if(id === "tapis") setTapisFait(k, !(S.sport[k] && S.sport[k].tapis)); else (S.sport[k] = S.sport[k] || {})[id] = !S.sport[k][id]; break;
     case "repas":  { const r = S.repas[k] = S.repas[k] || {}; r[id] = (r[id] || 0) + 1; break; }
     case "ressenti": S.ressenti[k] = S.ressenti[k] === id ? null : id; break;
     case "etape-suivante": S.etape = Math.min(2, S.etape + 1); toast("Bravo ! Nouvelle étape."); break;
@@ -921,7 +948,7 @@ document.addEventListener("click", e => {
         const el = document.getElementById("chrono"); if(el) el.textContent = mmss(Math.max(0, seance.restant));
         if(seance.restant <= 0){
           arreterMinuteur(); const kk = auj();
-          (S.sport[kk] = S.sport[kk] || {})[seance.id] = true; save();
+          if(seance.id === "tapis") setTapisFait(kk, true); else (S.sport[kk] = S.sport[kk] || {})[seance.id] = true; save();
           parler("Bravo, c’est terminé !"); rendre();
         }
       }, 1000);
@@ -959,14 +986,20 @@ document.addEventListener("submit", e => {
     case "marche": {
       const k = auj(), type = f.dataset.type, min = num(d.min);
       if(min <= 0){ toast("Indiquez la durée de la marche"); return; }
-      const a = {id:uid(), type, min, km:num(d.km)};
-      if(type === "tapis"){
+      const a = {id:uid(), type: type === "programme" ? "tapis" : type, min, km:num(d.km)};
+      if(type !== "dehors"){
         a.vitesse = num(d.vitesse); a.pente = num(d.pente); a.kcal = num(d.kcal);
-        if(!a.km && a.vitesse) a.km = Math.round(a.vitesse * min / 60 * 100) / 100;
+        if(!a.km && a.vitesse){ a.km = Math.round(a.vitesse * min / 60 * 100) / 100; a.kmAuto = true; }
       }
-      (S.activites[k] = S.activites[k] || []).push(a);
-      (S.sport[k] = S.sport[k] || {}).tapis = true;
-      toast("Bravo ! Marche enregistrée.");
+      if(type === "programme"){
+        // Remplace les chiffres prévus (ou une saisie précédente) : jamais d'addition
+        (S.sport[k] = S.sport[k] || {}).tapis = true;
+        (S.programme[k] = S.programme[k] || {}).tapis = {min:a.min, vitesse:a.vitesse, pente:a.pente, km:a.km, kmAuto:!!a.kmAuto, kcal:a.kcal, prevu:false};
+        toast("Bravo ! Votre marche du jour est enregistrée.");
+      } else {
+        (S.activites[k] = S.activites[k] || []).push(a);
+        toast("Bravo ! Marche en plus enregistrée.");
+      }
       break;
     }
     case "autre": {
@@ -992,7 +1025,7 @@ document.addEventListener("change", e => {
     S.etape = parseInt(t.value,10) || 0; save(); toast("Étape enregistrée");
   } else if(t.dataset.input === "import" && t.files[0]){
     const r = new FileReader();
-    r.onload = () => { try{ const x = JSON.parse(r.result); if(x && x.v === 1){ S = x; save(); rendre(); toast("Sauvegarde importée"); } else toast("Fichier non reconnu"); }catch(err){ toast("Fichier non reconnu"); } };
+    r.onload = () => { try{ const x = JSON.parse(r.result); if(x && x.v === 1){ S = x; if(!S.activites) S.activites = {}; if(!S.programme) S.programme = {}; save(); rendre(); toast("Sauvegarde importée"); } else toast("Fichier non reconnu"); }catch(err){ toast("Fichier non reconnu"); } };
     r.readAsText(t.files[0]);
   }
 });
