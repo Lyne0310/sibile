@@ -341,9 +341,10 @@ function defaut(){
     rappels:[
       {id:uid(), titre:"Médicament du matin", heure:"08:00", type:"med", date:null},
       {id:uid(), titre:"Marche sur le tapis", heure:"10:00", type:"sport", date:null},
+      {id:uid(), titre:"Médicament du midi", heure:"12:00", type:"med", date:null},
       {id:uid(), titre:"Médicament du soir", heure:"19:00", type:"med", date:null}
     ],
-    faits:{}, sport:{}, ressenti:{}, repas:{}, activites:{}, programme:{},
+    faits:{}, sport:{}, ressenti:{}, repas:{}, activites:{}, programme:{}, migMidi:true,
     courses:[],
     contacts:[{id:uid(), nom:"Marlyne", appli:"facetime", ident:""}]
   };
@@ -352,6 +353,11 @@ function charger(){
   try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
   if(!S || S.v !== 1) S = defaut();
   if(!S.activites) S.activites = {};
+  if(!S.migMidi){
+    // Ajout du médicament du midi sur un iPad déjà installé (une seule fois : s'il est supprimé, il ne revient pas)
+    if(!S.rappels.some(r => /midi/i.test(r.titre) && r.type === "med")) S.rappels.push({id:uid(), titre:"Médicament du midi", heure:"12:00", type:"med", date:null});
+    S.migMidi = true; save();
+  }
   if(!S.programme){
     // Migration : la 1re marche « tapis » d'un jour validé devient la marche du programme (pas un ajout)
     S.programme = {};
