@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* Pas de zoom au double toucher (le zoom à deux doigts reste possible) */
-html,body,a,button,input,select,label{touch-action:manipulation}
+*{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.35 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
 body{min-height:100vh;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
@@ -1008,6 +1008,20 @@ function exporter(){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `sibile-sauvegarde-${auj()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
 }
+
+/* ---------- Pas de zoom au double toucher (iPad) ----------
+   Un 2e toucher rapide est intercepté pour empêcher le zoom,
+   puis le bouton touché est quand même activé (les + / − rapides marchent). */
+let dernierToucher = 0;
+document.addEventListener("touchend", e => {
+  const maintenant = Date.now();
+  if(maintenant - dernierToucher < 350 && e.changedTouches.length === 1){
+    e.preventDefault();
+    const cible = e.target.closest("button, a, label, input, select");
+    if(cible){ if(/^(INPUT|SELECT)$/.test(cible.tagName)) cible.focus(); else cible.click(); }
+  }
+  dernierToucher = maintenant;
+}, {passive:false});
 
 /* ---------- Démarrage ---------- */
 charger(); rendre();
