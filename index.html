@@ -138,6 +138,23 @@ label{font-weight:700;font-size:19px;display:flex;flex-direction:column;gap:6px}
 .tuile{min-height:168px;padding:20px 22px}
 .tuile .ico{width:62px;height:62px;border-radius:18px}
 .tuile b{font-size:32px}
+.plus4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.plus4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plus-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:12px;border-radius:22px;background:#C2410C;color:#fff;text-decoration:none;font-weight:700;font-size:21px;text-align:center;line-height:1.2}
+.activite{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:#FFF4EE;border:2px solid #F6D3C0}
+.activite .suppr{width:48px;height:48px;flex-shrink:0;border-radius:50%;border:2px solid #E7C9B8;background:#fff;font-size:28px;line-height:1;color:#8A2E08}
+.form-chiffres{display:flex;flex-direction:column;gap:14px}
+.steppers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.stepper{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:20px;background:var(--soft)}
+.stepper .lab{font-weight:700;font-size:20px}
+.stepper .ctl{display:flex;align-items:center;gap:8px}
+.stepper .ctl button{width:64px;height:64px;flex-shrink:0;border-radius:18px;border:none;background:#C2410C;color:#fff;font-size:36px;font-weight:700;line-height:1}
+.stepper .ctl input{flex:1;min-width:0;height:64px;text-align:center;font-size:32px;font-weight:700;border-radius:16px;border:2px solid #CDBFAE;background:#fff}
+.stepper .unite{color:var(--muted);font-size:18px;text-align:center}
+.choix-rapides{display:flex;flex-wrap:wrap;gap:10px}
+.totaux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.totaux div{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border-radius:18px;background:#FFF4EE}
+.totaux .chiffre{font-size:34px;font-weight:700;line-height:1.1;color:#8A2E08}
 .reglages-lien{display:block;text-align:center;margin-top:28px;font-size:18px;color:var(--muted)}
 </style>
 </head>
@@ -324,7 +341,7 @@ function defaut(){
       {id:uid(), titre:"Marche sur le tapis", heure:"10:00", type:"sport", date:null},
       {id:uid(), titre:"Médicament du soir", heure:"19:00", type:"med", date:null}
     ],
-    faits:{}, sport:{}, ressenti:{}, repas:{},
+    faits:{}, sport:{}, ressenti:{}, repas:{}, activites:{},
     courses:[],
     contacts:[{id:uid(), nom:"Marlyne", appli:"facetime", ident:""}]
   };
@@ -332,6 +349,7 @@ function defaut(){
 function charger(){
   try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S = null; }
   if(!S || S.v !== 1) S = defaut();
+  if(!S.activites) S.activites = {};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("Impossible d’enregistrer sur cet iPad"); } }
 
@@ -380,6 +398,54 @@ function ligneRappel(r, k){
 /* ---------- Écrans ---------- */
 const V = {};
 
+/* ---------- Chiffres du sport : ce que la mamie entre elle-même ---------- */
+const num = v => { const x = parseFloat(String(v ?? "").replace(",", ".").replace(/[^\d.\-]/g, "")); return isNaN(x) ? 0 : x; };
+const nf = (x, d = 1) => Number(x || 0).toLocaleString("fr-FR", {maximumFractionDigits: d});
+const activitesDu = k => (S.activites && S.activites[k]) || [];
+const estMarche = a => a.type === "tapis" || a.type === "dehors";
+function descAct(a){
+  const ex = exercices().find(e => e.id === a.exo);
+  switch(a.type){
+    case "tapis":  return {titre:"Marche sur le tapis", detail:[`${nf(a.min,0)} min`, `${nf(a.vitesse)} km/h`, `pente ${nf(a.pente)} %`, `${nf(a.km,2)} km`, a.kcal ? `${nf(a.kcal,0)} kcal` : ""].filter(Boolean).join(" · ")};
+    case "dehors": return {titre:"Marche dehors", detail:[`${nf(a.min,0)} min`, a.km ? `${nf(a.km,2)} km` : ""].filter(Boolean).join(" · ")};
+    case "serie":  return {titre:"Une série en plus", detail: ex ? ex.nom : ""};
+    default:       return {titre: a.texte || "Autre activité", detail: a.min ? `${nf(a.min,0)} min` : ""};
+  }
+}
+function listeActivites(k, vide = "", filtre = null){
+  const l = activitesDu(k).filter(a => !filtre || filtre(a));
+  if(!l.length) return vide;
+  return `<div style="display:flex;flex-direction:column;gap:8px">${l.map(a => { const d = descAct(a);
+    return `<div class="activite"><span class="grow"><b>${esc(d.titre)}</b><span class="muted" style="display:block;font-size:19px">${esc(d.detail)}</span></span>
+      <button class="suppr" data-act="suppr-activite" data-id="${a.id}" aria-label="Supprimer : ${esc(d.titre)}">×</button></div>`; }).join("")}</div>`;
+}
+// Bouton − / valeur / + : gros, facile à toucher, et on peut aussi taper le chiffre
+function stepper(nom, label, unite, val, pas, dec){
+  return `<div class="stepper"><span class="lab">${label}</span>
+    <div class="ctl">
+      <button type="button" data-step="${nom}" data-pas="${-pas}" data-dec="${dec}" aria-label="${label} : moins">−</button>
+      <input type="text" name="${nom}" inputmode="decimal" value="${nf(val, dec)}" aria-label="${label} en ${unite}">
+      <button type="button" data-step="${nom}" data-pas="${pas}" data-dec="${dec}" aria-label="${label} : plus">+</button>
+    </div><span class="unite">${unite}</span></div>`;
+}
+function formMarche(type){
+  const e = ETAPES[S.etape] || ETAPES[0];
+  if(type === "dehors") return `<form data-form="marche" data-type="dehors" class="form-chiffres">
+      <div class="steppers">${stepper("min","Durée","minutes",20,5,0)}${stepper("km","Distance (si vous la connaissez)","km",0,0.1,2)}</div>
+      <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}Enregistrer ma marche</button></form>`;
+  return `<form data-form="marche" data-type="tapis" class="form-chiffres">
+      <p class="muted">Recopiez les chiffres affichés sur le tapis à la fin de la marche.</p>
+      <div class="steppers">
+        ${stepper("min","Durée","minutes",e.min,1,0)}
+        ${stepper("vitesse","Vitesse","km/h",2.5,0.1,1)}
+        ${stepper("pente","Pente","%",S.etape >= 3 ? 1 : 0,0.5,1)}
+        ${stepper("km","Distance","km",0,0.05,2)}
+        ${stepper("kcal","Calories","kcal",0,5,0)}
+      </div>
+      <p class="small muted">Distance laissée à 0 : Sibile la calcule avec la vitesse et la durée.</p>
+      <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}Enregistrer ma marche</button></form>`;
+}
+
 V.accueil = () => {
   const k = auj(), liste = rappelsDu(k);
   const nb = liste.filter(r => S.faits[k] && S.faits[k][r.id]).length;
@@ -427,6 +493,16 @@ V.sport = () => {
         <span class="etat">${f ? I.coche("#fff",28) : I.fleche("#C2410C",30)}</span>
       </a>`; }).join("")}
   </div>
+  <section class="card" style="margin-top:22px">
+    <div class="row" style="flex-wrap:wrap"><div class="grow"><h2>J’en ai fait plus aujourd’hui</h2><p class="muted">Vous avez marché plus longtemps ou refait un exercice ? Ajoutez-le ici.</p></div></div>
+    <div class="plus4">
+      <a class="plus-btn" href="#/plus/tapis">${I.plus("#fff",30)}Une marche sur le tapis</a>
+      <a class="plus-btn" href="#/plus/dehors">${I.plus("#fff",30)}Une marche dehors</a>
+      <a class="plus-btn" href="#/plus/serie">${I.plus("#fff",30)}Une série en plus</a>
+      <a class="plus-btn" href="#/plus/autre">${I.plus("#fff",30)}Autre activité</a>
+    </div>
+    ${listeActivites(k)}
+  </section>
   <div class="alerte" style="background:#FFF6D6;color:#4A3300;margin-top:22px;font-size:20px">${I.info("#6B4200")}<p>Malaise, tremblements ou sueurs ? Arrêtez-vous, asseyez-vous et prenez du sucre comme votre médecin l’a indiqué. Programme à valider avec votre médecin.</p></div>`;
 };
 
@@ -469,10 +545,44 @@ V.exo = id => {
       <button class="btn" data-act="lire-exo" data-id="${e.id}">${I.hp()}Écouter les consignes</button>
       <div class="alerte" style="background:#FFF6D6;color:#4A3300">${I.info("#6B4200")}<p>${e.attention}</p></div>
       <button class="btn ${f ? "" : "contour"}" style="${f ? "background:#1F7A4D" : "color:#1F7A4D"}" data-act="sport" data-id="${e.id}">${f ? I.coche("#fff",26) + "Exercice fait" : "J’ai fini cet exercice"}</button>
+      ${e.mode === "repetitions" ? `<button class="btn contour" style="color:#C2410C" data-act="serie-plus" data-id="${e.id}">${I.plus()}Une série en plus${nbSeriesPlus(auj(), e.id) ? ` (déjà ${nbSeriesPlus(auj(), e.id)})` : ""}</button>` : ""}
       ${suivant ? `<a class="btn" style="background:#C2410C" href="#/sport/${suivant.id}">Exercice suivant : ${suivant.nom}${I.fleche("#fff",28)}</a>` : `<a class="btn" style="background:#C2410C" href="#/progres">Voir mes progrès${I.fleche("#fff",28)}</a>`}
     </section>
+  </div>
+  ${e.id === "tapis" ? `<section class="card" style="margin-top:22px" id="chiffres">
+    <h2>Ce qu’affiche le tapis</h2>
+    ${formMarche("tapis")}
+    ${listeActivites(auj(), "", a => a.type === "tapis") ? `<h2 style="margin-top:10px;font-size:24px">Mes marches d’aujourd’hui</h2>${listeActivites(auj(), "", a => a.type === "tapis")}` : ""}
+  </section>` : ""}`;
+};
+
+/* « J'en ai fait plus » : ajout facile en dehors du programme */
+V.plus = type => {
+  const k = auj();
+  let corps;
+  if(type === "tapis" || type === "dehors"){
+    corps = `<section class="card"><h2>${type === "tapis" ? "Une marche sur le tapis en plus" : "Une marche dehors"}</h2>${formMarche(type)}</section>`;
+  } else if(type === "serie"){
+    corps = `<section class="card"><h2>Quel exercice avez-vous refait ?</h2><p class="muted">Touchez l’exercice : une série est ajoutée à chaque fois.</p>
+      <div class="exos">${exercices().filter(e => e.mode === "repetitions").map(e => `<button class="exo" data-act="serie-plus" data-id="${e.id}" style="text-align:left">
+        <span class="vignette" style="width:110px;height:110px">${illustration(e.id, 110, e.nom)}</span>
+        <span class="grow"><b style="display:block;font-size:24px">${e.nom}</b><span class="muted">${nbSeriesPlus(k, e.id) ? `${nbSeriesPlus(k, e.id)} en plus aujourd’hui` : "Ajouter une série"}</span></span>
+        <span class="etat" style="background:#C2410C;border-color:#C2410C">${I.plus("#fff",28)}</span></button>`).join("")}</div></section>`;
+  } else {
+    corps = `<section class="card"><h2>Une autre activité</h2>
+      <form data-form="autre" class="form-chiffres">
+        <label>Qu’avez-vous fait ?<input type="text" name="texte" required placeholder="Ex. : jardinage, vélo d’appartement, aquagym" autocomplete="off"></label>
+        <div class="choix-rapides">${["Jardinage","Ménage","Marche avec Marlyne","Vélo d’appartement","Aquagym","Danse"].map(t => `<button type="button" class="pastille" data-remplir="${esc(t)}" style="border-color:#C2410C;color:#8A2E08">${esc(t)}</button>`).join("")}</div>
+        <div class="steppers">${stepper("min","Durée","minutes",20,5,0)}</div>
+        <button class="btn" style="background:#C2410C;min-height:72px">${I.coche("#fff",26)}Enregistrer</button>
+      </form></section>`;
+  }
+  return `${entete("J’en ai fait plus","#/sport")}
+  <div class="cols egal">${corps}
+    <section class="card"><h2>Aujourd’hui en plus</h2>${listeActivites(k, `<p class="muted">Rien pour l’instant.</p>`)}</section>
   </div>`;
 };
+const nbSeriesPlus = (k, exo) => activitesDu(k).filter(a => a.type === "serie" && a.exo === exo).length;
 
 V.repas = () => {
   const aujd = new Date();
@@ -501,15 +611,29 @@ V.repas = () => {
   </div>`;
 };
 
+function dernieresMarches(){
+  const l = [];
+  for(let j = 0; j < 30 && l.length < 5; j++){
+    const d = new Date(); d.setDate(d.getDate()-j);
+    activitesDu(cle(d)).filter(estMarche).slice().reverse().forEach(a => { if(l.length < 5) l.push([d, a]); });
+  }
+  if(!l.length) return "";
+  return `<section class="card"><h2>Mes dernières marches</h2>${l.map(([d,a]) => { const x = descAct(a);
+    return `<div class="activite"><span class="grow"><b>${j0(d)} · ${x.titre}</b><span class="muted" style="display:block;font-size:19px">${esc(x.detail)}</span></span></div>`; }).join("")}</section>`;
+}
+const j0 = d => cle(d) === auj() ? "Aujourd’hui" : `${Maj(JOURS[d.getDay()])} ${d.getDate()}`;
 V.progres = () => {
   const l = lundi(new Date()), noms = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
   const e = ETAPES[S.etape] || ETAPES[0];
-  let nb = 0;
+  let nb = 0, totMin = 0, totKm = 0, totKcal = 0;
   const jours = noms.map((n,i) => {
     const d = new Date(l); d.setDate(l.getDate()+i); const k = cle(d);
-    const f = !!(S.sport[k] && S.sport[k].tapis); if(f) nb++;
+    const marches = activitesDu(k).filter(estMarche);
+    const f = !!(S.sport[k] && S.sport[k].tapis) || marches.length > 0; if(f) nb++;
+    const minJour = marches.length ? marches.reduce((t,a) => t + a.min, 0) : (f ? e.min : 0);
+    totMin += minJour; totKm += marches.reduce((t,a) => t + (a.km || 0), 0); totKcal += marches.reduce((t,a) => t + (a.kcal || 0), 0);
     return `<div class="jour ${f ? "fait" : ""}" aria-label="${JOURS[d.getDay()]} : ${f ? "marche faite" : "pas de marche"}">
-      <span style="font-size:19px;font-weight:700">${n}</span><span class="pt">${f ? I.coche("#fff",24) : ""}</span><span style="font-size:16px" class="muted">${f ? e.min + " min" : "–"}</span></div>`;
+      <span style="font-size:19px;font-weight:700">${n}</span><span class="pt">${f ? I.coche("#fff",24) : ""}</span><span style="font-size:16px" class="muted">${f ? nf(minJour,0) + " min" : "–"}</span></div>`;
   }).join("");
   const res = S.ressenti[auj()];
   const opts = [["bien","Bien","#1F7A4D","#E3F3E9","Parfait ! Continuez comme ça."],
@@ -532,9 +656,15 @@ V.progres = () => {
         <div class="row" style="justify-content:space-between"><h2>Cette semaine</h2><span class="muted">Objectif : 5 marches</span></div>
         <div class="jours">${jours}</div>
         <div class="barre"><div style="width:${Math.min(100, nb/5*100)}%"></div></div>
-        <p><b>${nb} marche${nb > 1 ? "s" : ""} sur 5</b> · ${nb*e.min} minutes au total</p>
-        <p class="small muted">La marche se coche dans « Mon sport ».</p>
+        <p><b>${nb} jour${nb > 1 ? "s" : ""} de marche sur 5</b></p>
+        <div class="totaux">
+          <div><span class="chiffre">${nf(totMin,0)}</span><span>minutes</span></div>
+          <div><span class="chiffre">${nf(totKm,1)}</span><span>km</span></div>
+          <div><span class="chiffre">${nf(totKcal,0)}</span><span>kcal</span></div>
+        </div>
+        <p class="small muted">Les chiffres viennent des marches enregistrées dans « Mon sport ».</p>
       </section>
+      ${dernieresMarches()}
       <section class="card">
         <h2>Comment vous sentez-vous après la marche ?</h2>
         <div class="choix3">${opts.map(o => `<button class="${res === o[0] ? "on" : ""}" style="--c:${o[2]}" aria-pressed="${res === o[0]}" data-act="ressenti" data-id="${o[0]}">${o[1]}</button>`).join("")}</div>
@@ -723,6 +853,7 @@ function rendre(){
   const [route, param] = r.split("/");
   let html;
   if(route === "sport" && param) html = V.exo(param);
+  else if(route === "plus") html = V.plus(param);
   else { if(seance){ arreterMinuteur(); seance = null; } html = V[ROUTES[route] || "accueil"](); }
   document.getElementById("app").innerHTML = html;
   document.title = !route ? "Sibile" : "Sibile – " + (document.querySelector("h1")?.textContent || "");
@@ -774,6 +905,11 @@ document.addEventListener("click", e => {
       break;
     }
     case "compteur-zero": seance.serie = 1; seance.compte = 0; break;
+    case "serie-plus": {
+      (S.activites[k] = S.activites[k] || []).push({id:uid(), type:"serie", exo:id});
+      const e = exercices().find(x => x.id === id); toast(`Bravo ! Une série de plus : ${e ? e.nom : ""}`); break;
+    }
+    case "suppr-activite": S.activites[k] = activitesDu(k).filter(a => a.id !== id); break;
     case "chrono": {
       if(seance.marche){ arreterMinuteur(); break; }
       if(seance.restant <= 0){ const e = exercices().find(x => x.id === seance.id); seance.restant = e.minutes*60; }
@@ -801,12 +937,43 @@ document.addEventListener("click", e => {
   }
   save(); rendre();
 });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-step]");
+  if(b){
+    const inp = b.closest("form").querySelector(`input[name="${b.dataset.step}"]`);
+    const dec = +b.dataset.dec, f = Math.pow(10, dec);
+    const v = Math.max(0, Math.round((num(inp.value) + parseFloat(b.dataset.pas)) * f) / f);
+    inp.value = nf(v, dec); return;
+  }
+  const r = e.target.closest("[data-remplir]");
+  if(r){ r.closest("form").querySelector('input[name="texte"]').value = r.dataset.remplir; }
+});
 document.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if(!f) return;
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));
   switch(f.dataset.form){
     case "produit": if(!ajouterProduit(d.nom || "")) toast("Déjà dans la liste"); break;
+    case "marche": {
+      const k = auj(), type = f.dataset.type, min = num(d.min);
+      if(min <= 0){ toast("Indiquez la durée de la marche"); return; }
+      const a = {id:uid(), type, min, km:num(d.km)};
+      if(type === "tapis"){
+        a.vitesse = num(d.vitesse); a.pente = num(d.pente); a.kcal = num(d.kcal);
+        if(!a.km && a.vitesse) a.km = Math.round(a.vitesse * min / 60 * 100) / 100;
+      }
+      (S.activites[k] = S.activites[k] || []).push(a);
+      (S.sport[k] = S.sport[k] || {}).tapis = true;
+      toast("Bravo ! Marche enregistrée.");
+      break;
+    }
+    case "autre": {
+      const k = auj(), texte = (d.texte || "").trim();
+      if(!texte){ toast("Écrivez ce que vous avez fait"); return; }
+      (S.activites[k] = S.activites[k] || []).push({id:uid(), type:"autre", texte, min:num(d.min)});
+      toast("Bravo ! Activité enregistrée.");
+      break;
+    }
     case "rappel": S.rappels.push({id:uid(), titre:d.titre.trim(), heure:d.heure, type:d.type, date:d.date || null}); toast("Rappel ajouté"); break;
     case "nom": S.nom = (d.nom || "").trim() || "Mamie Yo"; toast("Enregistré"); break;
     case "contact": { const c = S.contacts.find(x => x.id === f.dataset.id); if(c){ c.nom = d.nom.trim() || c.nom; c.appli = d.appli; c.ident = d.ident.trim(); } toast("Contact enregistré"); break; }
