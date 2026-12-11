@@ -24,6 +24,8 @@
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Pas de zoom au double toucher (le zoom à deux doigts reste possible) */
+html,body,a,button,input,select,label{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.35 "Atkinson Hyperlegible",-apple-system,system-ui,sans-serif}
 body{min-height:100vh;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
